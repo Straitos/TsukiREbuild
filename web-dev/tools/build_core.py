@@ -87,61 +87,13 @@ def native_jumps(root, names):
     return jump
 
 
-def parse_script_names(nb):
-    """Parse the script-name block: each name ends at the first NUL, or at a
-    CRLF if it comes first (a 32-byte name has no NUL). The next name starts
-    after that CRLF. If there is no CRLF after the name, the block has ended:
-    either the rest is padding (NULs or 0xFF), or the last name ended exactly
-    at a sector boundary.
-
-    A trailing 32-byte name may be terminated only by the 0xFF padding that
-    follows it (1..8 bytes of 0xFF), with no NUL or CRLF of its own."""
-    names = []
-    pos = 0
-
-    while pos < len(nb):
-        zero = nb.find(b"\0", pos)
-        crlf = nb.find(b"\r\n", pos)
-        pad  = nb.find(b"\xff", pos)
-
-        # Earliest of the three markers.
-        ends = [(i, m) for i, m in ((zero, "nul"), (crlf, "crlf"), (pad, "pad"))
-                if i != -1]
-        if not ends:
-            # No marker: rest is the last name (32-byte name at sector end).
-            name = nb[pos:]
-            if name:
-                names.append(name.decode("utf-8", "replace"))
-            break
-
-        end, marker = min(ends, key=lambda x: x[0])
-
-        # Bytes before the marker form a name (if non-empty).
-        name = nb[pos:end]
-        if name:
-            names.append(name.decode("utf-8", "replace"))
-
-        if marker == "pad":
-            # 0xFF padding → block is over. This also covers the case of a
-            # trailing 32-byte name with no NUL/CRLF, terminated only by pad.
-            break
-
-        # For NUL/CRLF: next name starts after a following CRLF.
-        next_crlf = nb.find(b"\r\n", end)
-        if next_crlf == -1:
-            break
-        pos = next_crlf + 2
-
-    return names
-
-
 def main():
     rom = Rom(ROOT)
     os.makedirs(os.path.join(OUT, "scripts"), exist_ok=True)
     d = rom.read("allscr.mrg")
     ents = mzx.mrgd(d)
     nb = d[ents[0][0]:ents[0][1]]
-    names = parse_script_names(nb)
+    names = mzx.script_names(nb)
     scripts = []
     for i, (o, e) in enumerate(ents[3:]):
         raw = mzx.mzx(d[o:e])
