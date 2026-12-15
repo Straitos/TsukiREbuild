@@ -9,7 +9,8 @@
 // a stray tap starts nothing. Not where the address asks for a scene (?script, for tests and the scene links in ABOUT's Extras).
 // The Android and desktop apps (web-dev/android, web-dev/desktop) open on it too, with five tabs (tabsFor): ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY, the
 // site's PLAY ONLINE under the app's name for it. There is no DOWNLOAD there (it is the download). LANGUAGE has the site's four language plates, but the
-// apps are built in English: Japanese's, Chinese's and Portuguese's files are downloaded the first time one is chosen, after asking (update.js langPlan); and PLAY's
+// apps are built in English: another language's files are downloaded the first time it is chosen, after asking (update.js langPlan), and an app opened on a
+// device in one of them asks about it at once (offerLang); and PLAY's
 // page has the app's updates (update.js). What a browser does for the page the app does through apphost.js: Export's file goes where the player
 // chooses, and a link opens in the system's browser.
 import { sprite, quickBarArt, panelBack } from "./ui.js";
@@ -17,7 +18,7 @@ import { TOUCH, appleTouch } from "./touch.js";
 import { MEDIA_TEXT, mediaLine, moviesPlay, soundPlays } from "./formats.js";
 import { ButtonState, pressPulse } from "./uifx.js";
 import { SECTIONS, TOUCH_INTRO, blockEl } from "./welcome.js";
-import { ENGLISH, LANG, UILANG, asset, chooseEnglish, chooseLang } from "./lang.js";
+import { ENGLISH, LANG, UILANG, asset, chooseEnglish, chooseLang, chosenLang, langToOffer, refuseLang } from "./lang.js";
 import { LANGUAGE_TABLE, downloadNoteOf, gatedOf, platesOf, rowsOf, startLinesOf } from "./languages.js";
 import { tr, trBlock, localize } from "./sitewords.js";
 import { FILE_NAME, NOTE, dropBase, exportFile, hasImported, importFile, keepBase, loadBase, loadedData, readSaves, removeFile } from "./savefile.js";
@@ -573,6 +574,29 @@ export async function openHome(ui, { started = null } = {}) {
     };
     // whether the app has a language's files (asked of the app each time: an update may have brought them)
     const langIn = async (lang) => { try { return hasLang((await HOST.call("info")).update?.current, lang); } catch { return false; } };
+    // The device's language, as the app opens (the user, 2026-12-15): where the game has it, nothing has been chosen yet and it has not been refused
+    // before (lang.js langToOffer), the app asks whether to play in it, with the size of its download. Yes downloads it and the page comes back in it;
+    // No keeps English, is not asked again, and goes on to `then`. Files that are in already are just switched to. With no connection nothing is said,
+    // and it is asked the next time. Returns whether it is dealt with here.
+    const offerLang = async (then) => {
+      const lang = langToOffer();
+      if (!lang || !LANG_DIRS[lang] || leaving || updBusy) return false;
+      if (await langIn(lang)) {
+        if (leaving || ui.items !== own) return false;
+        chooseLang(lang);
+        if (chosenLang() !== lang) return false;   // (a choice that is not kept would load the page again without end)
+        reloadIn();
+        return true;
+      }
+      updBusy = true;
+      let plan;
+      try { plan = await langPlan(HOST, lang); } catch { plan = { state: "offline" }; }
+      updBusy = false;
+      if (leaving || ui.items !== own || chosenLang() || plan.state !== "update") return false;
+      ui.dialog(U.offerLang(tr(LANG_NAMES[lang]), plan.bytes, plan.newer), (back) => { back(); updGet(plan, lang); },
+        (back) => { back(); ui.sel = NONE; refuseLang(lang); then(); }, plan.newer ? { three: true } : {});
+      return true;
+    };
     // The question, where there is something to ask and nothing else is being asked.
     const updAsk = () => {
       if (leaving || updBusy || ui.items !== own) return;
@@ -911,9 +935,10 @@ export async function openHome(ui, { started = null } = {}) {
       let updated = false;
       try { updated = !!sessionStorage.getItem(UPDATED); sessionStorage.removeItem(UPDATED); } catch { /* its first page */ }
       if (updated) { show(PLAY); ui.select(PLAY); }
-      updLook().then(() => {
+      const ask = () => { if (!updated) updAsk(); };
+      updLook().then(async () => {
         if (updated && upd.state === "current") { upd = { ...upd, state: "done" }; updSay(); }
-        else if (!updated) updAsk();
+        if (!(await offerLang(ask))) ask();   // the device's language first: its download brings a newer version with it
       });
     }
 

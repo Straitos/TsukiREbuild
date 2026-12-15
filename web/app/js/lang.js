@@ -31,8 +31,9 @@
 // language as the game (UILANG, sitewords.js).
 // The Android and desktop apps are built in English, without web/assets/ja, zh and pt: a language's folders are downloaded into the app when its plate is
 // first chosen there (home.js, update.js langPlan), and the choice is kept only once they are in. Should they be gone after all (an update the app
-// took out again), the app goes back to English (langReady). So an app plays the device's language only once it has been chosen; its opening page is in
-// the device's language from the start (UILANG).
+// took out again), the app goes back to English (langReady). So an app plays the device's language only once its files are in: its opening page, in the
+// device's language from the start (UILANG), asks as the app opens whether to download it and play in it (langToOffer; home.js offerLang). Yes does both;
+// No is kept, so it is asked once a language, and LANGUAGE has it from then on.
 import { APP } from "./apphost.js";
 import { codesOf, deviceCodes, htmlLangOf, isOriginal, layersOf, rowOf, scriptsOf as scriptsIn } from "./languages.js";
 
@@ -61,6 +62,14 @@ export function langOf(search = "", storage = globalThis.localStorage, app = APP
   const asked = new URLSearchParams(search).get("lang");
   return LANGS.includes(asked) ? asked : chosenLang(storage) || deviceLang(nav);
 }
+// In the apps: the device's language, where it is one the game has, none has been chosen yet and the player has not said no to it; else null.
+const REFUSED = "tsuki.lang.refused";
+export function langToOffer(storage = globalThis.localStorage, app = APP, nav = globalThis.navigator) {
+  if (!app || chosenLang(storage)) return null;
+  const lang = deviceLang(nav);
+  try { return lang !== "en" && storage?.getItem(REFUSED) !== lang ? lang : null; } catch { return null; }   // (no storage: it would be asked each time)
+}
+export function refuseLang(lang, storage = globalThis.localStorage) { try { storage?.setItem(REFUSED, lang); } catch { /* asked again next time */ } }
 export const LANG = langOf(globalThis.location?.search || "");
 export const JA = LANG === "ja";
 export const ZH = LANG === "zh";
