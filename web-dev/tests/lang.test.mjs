@@ -470,7 +470,7 @@ test("the Controls page has a Chinese word for each of its own words, and keeps 
 });
 
 // ---- Russian (web-dev/tools/build_ru.py: Living FLCL's translation, from their patch for the Windows app) -------------------------------------------
-test("Russian: a fifth language with scripts of its own, played in English where it is not translated; a save carries both ways by its line", { skip: !there("ru/index.json") }, async () => {
+test("Russian: a fifth language with scripts of its own, all of the translators' own; a save carries both ways by its line", { skip: !there("ru/index.json") }, async () => {
   const T = await import("../../web/app/js/languages.js");
   const { deviceLang } = await import("../../web/app/js/lang.js");
   const { VM } = await import("../../web/app/js/vm.js");
@@ -484,7 +484,7 @@ test("Russian: a fifth language with scripts of its own, played in English where
   for (const f of ["text.json", "system.json", "flowchart.json", "gallery.json", "fonts/Russian-Story.woff2", "movie/prologue.mp4", "ui/TITLE_PARTS_JA/titlemenu.webp"]) assert.ok(files.includes(f), f);
   // the patch's own face is Microsoft's (cut from Calibri): never in the folder; nor the Q&A corners' balloons, which are the English ones with the English corners
   assert.deepEqual(files.filter((f) => /Mahoyo|\.ttf$|tw_t_L/.test(f)), []);
-  // every line: Russian or the English one, nothing left in Japanese (the patch leaves its untranslated scenes in Japanese), no mark gone Cyrillic
+  // every line: Russian or English, nothing left in Japanese (their first files had their untranslated scenes so), no mark gone Cyrillic
   const ru = read("ru/text.json"), en = read("text.json");
   assert.equal(ru.length, en.length);
   const japanese = /[぀-ヿ一-鿿]/, cyrillic = /[Ѐ-ӿ]/;
@@ -492,20 +492,15 @@ test("Russian: a fifth language with scripts of its own, played in English where
   assert.deepEqual(ru.filter((line) => /@[Ѐ-ӿ]/.test(line)), []);
   assert.ok(ru.filter((line) => cyrillic.test(line)).length > 35000);
   const ids = (op) => ((op[0] === "MSG" || op[0] === "MSAD") ? [...(op[1] || "").matchAll(/\$(\d+)/g)].map((m) => Number(m[1])) : []);
-  // a scene is Russian whole or English whole: an English scene keeps the English script (none of its own), and no line of it is Russian
-  const qa = names.indexOf("QA_02"), late = names.indexOf("15_01B_CIEL15B_1");
-  for (const i of [qa, late]) {
-    assert.equal(own.includes(i), false, names[i]);
-    for (const op of read(`scripts/${i}.json`).ops) for (const k of ids(op)) assert.equal(ru[k], en[k], `${names[i]} line ${k}`);
-  }
-  // ... but for its spaces: an English line the translators set again for Russian's face (the English's runs of spaces are counted for its serif
-  // face) is theirs, the same words (build_ru.py respaced: ten lines of day 14's other branch, 2026-12-11)
+  // every scene plays on the translators' own script wherever theirs is not the shared one, whatever language its lines are in (their word,
+  // 2026-12-15; until then a scene with one English line played the English script): all 202 of their first files
+  assert.equal(own.length, 202);
   const words = (t) => t.replace(/\^/g, "\n").replace(/\s+/g, " ").trim();
+  for (const name of ["QA_02", "15_01B_CIEL15B_1", "14_01B_01_CIEL14B_1C"]) assert.ok(own.includes(names.indexOf(name)), name);
+  // an English line they set again for Russian's face (the English's runs of spaces are counted for its serif face) is theirs too: the same words
   let again = 0;
   for (const name of ["14_01B_02_CIEL14B_3", "14_01B_02_CIEL14B_3B", "14_01B_03_CIEL14B_4_1D"]) {
-    const i = names.indexOf(name);
-    assert.equal(own.includes(i), false, name);
-    for (const op of read(`scripts/${i}.json`).ops) for (const k of ids(op)) { assert.equal(words(ru[k]), words(en[k]), `${name} line ${k}`); if (ru[k] !== en[k]) again++; }
+    for (const op of read(`scripts/${names.indexOf(name)}.json`).ops) for (const k of ids(op)) if (ru[k] !== en[k] && words(ru[k]) === words(en[k])) again++;
   }
   assert.equal(again, 10);
   // (Ciel's first ending came on 2026-12-11: its scene is Russian now, on the translators' script, with its chapter title)
@@ -526,10 +521,16 @@ test("Russian: a fifth language with scripts of its own, played in English where
       const there2 = carryPoint({ script: i, pc: at + 1, waiting: true, html: "x", page: ["x"] }, a, b, (t) => t, "ru");
       assert.ok(there2.msgStart && ids(b.ops[there2.pc]).includes(line), `${a.name} line ${line}`);
       const back = carryPoint({ ...there2, lang: "ru" }, b, a, (t) => t, "en");
-      assert.ok(ids(a.ops[back.pc]).includes(line), `${a.name} line ${line} back`);
+      // (a message of theirs that joins two of the English's goes back to the first of them)
+      assert.ok(ids(a.ops[back.pc]).includes(ids(b.ops[there2.pc])[0]), `${a.name} line ${line} back`);
       checked++;
     });
   }
   assert.ok(checked > 10000, String(checked));
   assert.deepEqual([...unknown], [], "every command of the Russian scripts is one the game runs (DMMY: passed over, vm.js op_DMMY)");
+  // a record made in Russian in a Q&A corner before 2026-12-15 stands at a command of the English script: it has no count of its script's commands
+  // (`ops`, kept since), and is carried across as an English one
+  const vmjs = readFileSync(new URL("../../web/app/js/vm.js", import.meta.url), "utf8");
+  assert.match(vmjs, /else if \(!rewind && LANG === "ru" && s\.ops === undefined && \/\^QA_\/\.test\(s\.name \|\| ""\)\) s = await this\.carry\(\{ \.\.\.s, lang: "en" \}\);/);
+  assert.match(vmjs, /lang: LANG, ops: this\.script\.ops\?\.length,/);
 });

@@ -11,19 +11,18 @@ The translation is of the English's kind (the Tsukihimates scripts, lines number
     reads on without it, or splits the sentence elsewhere, so those commands are passed over there (DMMY, a command the game does not know and skips).
     The Russian lines are written for these scripts, so the language plays its own (languages.js "scripts": "ru") and a save is carried between the two
     by its line (langsave.js), as between English and Japanese.
-  - It is unfinished. It has the prologue, all of Arcueid's route and Ciel's route to its first ending (day 15's first scene came on 2026-12-11);
-    what it has not translated (the other branch of Ciel's day 14, the day 15 after it, the Q&A corners) was left in Japanese in its files, on
-    scripts changed towards the Japanese ones; the text.json they sent on 2026-11-25 has the English there instead (untranslated). A scene with any
-    line left untranslated is played in English whole here: the English lines on the English script (the port's own files, so nothing of it is in
-    ru/). A few Russian lines in those scenes (names, a choice) go with them. One thing of theirs is kept there: an English line they set again
-    with other spaces or another row break (respaced). The English of those scenes is set in Russian's face here as in their build, where the
-    English's own runs of spaces, counted for its serif face, leave a flush-right row in the middle of the box (the 2026-12-11 file does ten
-    lines of day 14's other branch; their scripts are the English ones at those lines).
+  - It is unfinished. It has the prologue, all of Arcueid's route and Ciel's route to its first ending (day 15's first scene came on 2026-12-11).
+    What it has not translated (the other branch of Ciel's day 14, the day 15 after it, the Q&A corners) was left in Japanese in their first
+    files; their text.json has had the port's English lines there since 2026-11-25.
 
-  ru/text.json            every line: the Russian of the scenes it has, the English everywhere else. Three marks the 2026-11-22 files had letter for
+Every line and every script is theirs (their word, 2026-12-15: a scene may hold both languages, and is to play on their script whatever it
+holds). Until then a scene with one line left untranslated was played in English whole, on the English script. Only a line still in Japanese is
+the English one here: the story's face has no Japanese letters.
+
+  ru/text.json            every line, theirs. Three marks the 2026-11-22 files had letter for
                           letter in Cyrillic (a Latin-to-Cyrillic table was run over the whole file) are put back: @g, @t, @k (the 2026-11-25 text.json
                           has them right).
-  ru/scripts/N.json       the translators' script, for the Russian scenes whose script is not the English one
+  ru/scripts/N.json       the translators' script, for every scene whose script is not the English one
   ru/system.json          the system's words (laid over the shared table: vm.js init)
   ru/flowchart.json, ru/gallery.json   titles, notes and credits
   ru/ui/...               the interface art they redrew (title, menu, save, config, gallery, the start-up notices): only what is not the shared picture,
@@ -61,8 +60,8 @@ LINE = re.compile(r"\$(\d+)")
 # The marks as the patch's files have them: the mark's letter went through the same Latin-to-Cyrillic table as the Japanese left in the file ("7.62mm"
 # is "7.62оо" there). @g: the second face to the end of the line, @t: two parts typed side by side, @k: wait for a key.
 MARKS = {"@и": "@g", "@х": "@t", "@м": "@k"}
-# The Q&A corners' balloons: the patch has thirteen of them in the original's sizes, and its corners are not translated. Here the corners are the
-# English ones, lines and rows, so their balloons are the English ones too (the shared pictures).
+# The Q&A corners' balloons: the patch has thirteen of them in the original's sizes, and its corners are not translated. Their lines are the
+# English ones, broken in rows for the English balloons, so their balloons are the English ones too (the shared pictures).
 BALLOONS = "tw_t_L"
 # Rows the translators set flush against the text box's right edge with spaces (the 2026-11-25 text.json): leading ones, or in 23613 the gap
 # before its second part (@t), its two parts side by side on one row. In the port's face each of these ends under 8 px from the edge, or past it:
@@ -99,76 +98,53 @@ def japanese(line):
     return bool(JAPANESE.search(line))
 
 
-def untranslated(line, english):
-    """A line the translation has not done. The 2026-11-22 text.json left those in Japanese; the one they sent on 2026-11-25 has the port's English
-    line there instead (the same 56 scenes either way): a line with words in Latin letters (or the English's italic letters, U+E000-U+F8FF) and no
-    Cyrillic that is the English line itself."""
-    return japanese(line) or (line == english and not CYRILLIC.search(line) and bool(LATIN_WORD.search(line)))
-
-
-def respaced(line, english):
-    """An English line the translators set again for Russian's face: the same words, other runs of spaces or the row break written "^"."""
-    words = lambda t: re.sub(r"\s+", " ", t.replace("^", "\n")).strip()
-    return line != english and words(line) == words(english)
-
-
 def plan(source=SOURCE, assets=ASSETS):
-    """What is Russian: {"russian": the scripts played in Russian, "english": those played in English, "own": the Russian ones whose script is the
-    translators' own, "text": every line}."""
+    """What is taken: {"own": the scripts that are the translators' own, "text": every line, "mixed": the scenes with a line that has words and no
+    Russian, "japanese": the lines they have in Japanese (the English ones here)}."""
     theirs = source / "resources" / "www" / "assets"
     ru = load(theirs / "ru" / "text.json")
     en = load(assets / "text.json")
     if len(ru) != len(en):
         raise SystemExit(f"the patch has {len(ru)} lines, the port {len(en)}")
     count = len(load(assets / "scripts" / "index.json")["names"])
-    russian, english, own = [], [], []
-    keep = set()      # the lines of the scenes played in Russian
-    drop = set()      # the lines of the scenes played in English
+    own, mixed = [], []
     for i in range(count):
         mine = (assets / "scripts" / f"{i}.json").read_bytes()
         raw = (theirs / "scripts" / f"{i}.json").read_bytes()
-        script = json.loads(raw)
+        script, shared = json.loads(raw), json.loads(mine)
         ids = lines_of(script)
-        if ids != lines_of(json.loads(mine)):
+        if ids != lines_of(shared):
             raise SystemExit(f"script {i}: the patch's names other lines than the port's")
-        if any(untranslated(ru[k], en[k]) for k in ids):
-            english.append(i)
-            drop |= ids
-            continue
-        russian.append(i)
-        keep |= ids
+        if any(not CYRILLIC.search(ru[k]) and (japanese(ru[k]) or LATIN_WORD.search(ru[k])) for k in ids):
+            mixed.append(i)
         if raw != mine:
-            if script.get("name") != json.loads(mine).get("name"):
+            if script.get("name") != shared.get("name"):
                 raise SystemExit(f"script {i}: another scene")
             own.append(i)
-    text, again = [], []
+    text, left = [], []
     for k, line in enumerate(ru):
-        # a line of a Russian scene is the patch's; a line of no scene (the system's own) too, unless it was left in Japanese; and an English
-        # line of an English scene that they only set again
-        mine = k in keep or (k not in drop and not untranslated(line, en[k])) or (k in drop and respaced(line, en[k]))
-        if k in drop and mine:
-            again.append(k)
-        if mine and CYRILLIC.search(line):
+        if japanese(line):
+            left.append(k)
+            line = en[k]
+        elif CYRILLIC.search(line):
             for mark, real in MARKS.items():
                 line = line.replace(mark, real)
-        text.append(line if mine else en[k])
+        text.append(line)
     for k, (theirs, kept) in FLUSH_RIGHT.items():
         run = max(re.finditer(" +", text[k]), key=lambda m: len(m.group()), default=None)
         if not run or len(run.group()) != theirs:
             raise SystemExit(f"line {k}: its longest run of spaces is not the {theirs} FLUSH_RIGHT was measured for: measure its row again")
         text[k] = text[k][:run.start()] + " " * kept + text[k][run.end():]
-    return {"russian": russian, "english": english, "own": own, "text": text, "shared": sorted(keep & drop), "again": again}
+    return {"own": own, "mixed": mixed, "text": text, "japanese": left}
 
 
 def build_text(p):
     dump(p["text"], OUT / "text.json")
     en = load(ASSETS / "text.json")
     n = sum(1 for a, b in zip(p["text"], en) if a != b)
-    print(f"text.json: {len(p['text'])} lines, {n} the translation's; {len(p['russian'])} scripts in Russian, {len(p['english'])} in English")
-    if p["shared"]:
-        print(f"  lines named by a Russian scene and an English one (Russian in both): {p['shared']}")
-    if p["again"]:
-        print(f"  English lines of English scenes as the translators set them again: {p['again']}")
+    print(f"text.json: {len(p['text'])} lines, {n} not the English ones; {len(p['mixed'])} scenes with lines in English")
+    if p["japanese"]:
+        print(f"  lines they have in Japanese, the English ones here: {p['japanese']}")
 
 
 def build_scripts(p, source=SOURCE):
