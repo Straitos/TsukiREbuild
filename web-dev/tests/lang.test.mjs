@@ -528,9 +528,20 @@ test("Russian: a fifth language with scripts of its own, all of the translators'
   }
   assert.ok(checked > 10000, String(checked));
   assert.deepEqual([...unknown], [], "every command of the Russian scripts is one the game runs (DMMY: passed over, vm.js op_DMMY)");
+  // the system's words, and the scenes' names on a save (2026-12-16): those two parts alone, never their copy of the rest of the table
+  const sys = read("ru/system.json"), shared = read("system.json");
+  assert.deepEqual(Object.keys(sys).sort(), ["messages", "saves"]);
+  assert.deepEqual({ ...sys.saves, sceneNames: 0 }, { ...shared.saves, sceneNames: 0 });
+  assert.equal(sys.saves.sceneNames.length, shared.saves.sceneNames.length);
+  assert.ok(sys.saves.sceneNames.filter((n) => cyrillic.test(n)).length > 510);
+  assert.equal(sys.messages["198"], "Сохранить системные данные?");
+  // the read marks by line are their scripts' own: a corner's joined message marks both its lines (asked for through asset(): vm.js loadReadBlocks)
+  assert.ok(files.includes("scripts/zlines.json"));
+  assert.deepEqual([read("scripts/zlines.json")["42767"], read("ru/scripts/zlines.json")["42767"]], [undefined, [739585]]);
   // a record made in Russian in a Q&A corner before 2026-12-15 stands at a command of the English script: it has no count of its script's commands
   // (`ops`, kept since), and is carried across as an English one
   const vmjs = readFileSync(new URL("../../web/app/js/vm.js", import.meta.url), "utf8");
   assert.match(vmjs, /else if \(!rewind && LANG === "ru" && s\.ops === undefined && \/\^QA_\/\.test\(s\.name \|\| ""\)\) s = await this\.carry\(\{ \.\.\.s, lang: "en" \}\);/);
+  assert.match(vmjs, /fetch\(asset\("\/assets\/scripts\/zlines\.json"\)\)/);
   assert.match(vmjs, /lang: LANG, ops: this\.script\.ops\?\.length,/);
 });

@@ -360,7 +360,7 @@ export class VM {
     // A profile from before the marks were kept: every line it showed raises its message's block to that index.
     if (!this.read?.some((b) => b)) return;
     try {
-      const map = await (await fetch("/assets/scripts/zlines.json")).json();
+      const map = await (await fetch(asset("/assets/scripts/zlines.json"))).json();
       for (const [line, codes] of Object.entries(map)) if (this.isRead(Number(line))) for (const c of codes) this.raiseRead(c);
       this.saveRead();
     } catch (e) { console.warn("read marks not carried over:", e.message); }

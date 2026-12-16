@@ -23,7 +23,8 @@ the English one here: the story's face has no Japanese letters.
                           letter in Cyrillic (a Latin-to-Cyrillic table was run over the whole file) are put back: @g, @t, @k (the 2026-11-25 text.json
                           has them right).
   ru/scripts/N.json       the translators' script, for every scene whose script is not the English one
-  ru/system.json          the system's words (laid over the shared table: vm.js init)
+  ru/scripts/zlines.json  the read marks of each line, as their scripts have them (vm.js: a profile from before the marks were kept)
+  ru/system.json          the system's words and the scenes' names on a save (laid over the shared table: vm.js init)
   ru/flowchart.json, ru/gallery.json   titles, notes and credits
   ru/ui/...               the interface art they redrew (title, menu, save, config, gallery, the start-up notices): only what is not the shared picture,
                           and not the Q&A corners' balloons (BALLOONS)
@@ -152,15 +153,39 @@ def build_scripts(p, source=SOURCE):
     (OUT / "scripts").mkdir(parents=True)
     for i in p["own"]:
         shutil.copyfile(source / "resources" / "www" / "assets" / "scripts" / f"{i}.json", OUT / "scripts" / f"{i}.json")
-    print(f"scripts: {len(p['own'])} of the translators' own")
+    # Their read marks by line (zlines.json), where the table is the one their scripts make: a corner's joined message marks both its lines.
+    marks = load(source / "resources" / "www" / "assets" / "scripts" / "zlines.json")
+    if {int(k): sorted(v) for k, v in marks.items()} != read_marks(p["own"]):
+        raise SystemExit("scripts/zlines.json: not the read marks of the translators' scripts")
+    shutil.copyfile(source / "resources" / "www" / "assets" / "scripts" / "zlines.json", OUT / "scripts" / "zlines.json")
+    print(f"scripts: {len(p['own'])} of the translators' own, and their read marks")
+
+
+def read_marks(own):
+    """Each line's read marks as the scripts played in Russian have them: line -> the codes of the messages that show it (build_core.py zlines)."""
+    out = {}
+    for i in range(len(load(ASSETS / "scripts" / "index.json")["names"])):
+        script = load((OUT if i in own else ASSETS) / "scripts" / f"{i}.json")
+        for at, code in (script.get("zm") or {}).items():
+            op = script["ops"][int(at)]
+            for line in LINE.findall(op[1] if len(op) > 1 else ""):
+                out.setdefault(int(line), []).append(code)
+    return {k: sorted(v) for k, v in out.items()}
 
 
 def build_tables(source=SOURCE):
     theirs = source / "resources" / "www" / "assets" / "ru"
-    system = load(theirs / "system.json")
-    if set(system) - {"messages", "saves", "help"}:
-        raise SystemExit(f"system.json: keys the game does not lay over ({sorted(system)})")
-    dump(system, OUT / "system.json")
+    # Their words alone: since 2026-12-16 their system.json is a whole table, its other parts an older copy of the port's, and laid over the shared
+    # one they would put back what has changed there since (a sound's loop).
+    system, shared = load(theirs / "system.json"), load(ASSETS / "system.json")
+    words = {}
+    for key in ("messages", "saves"):
+        if set(system[key]) != set(shared[key]):
+            raise SystemExit(f"system.json: {key} is not the port's table")
+        words[key] = system[key]
+    if len(words["saves"]["sceneNames"]) != len(shared["saves"]["sceneNames"]):
+        raise SystemExit("system.json: not a name for each scene")
+    dump(words, OUT / "system.json")
     for name in ("flowchart.json", "gallery.json"):
         table, mine = load(theirs / name), load(ASSETS / name)
         if set(table) != set(mine):
