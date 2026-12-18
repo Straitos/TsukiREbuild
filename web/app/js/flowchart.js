@@ -1,5 +1,6 @@
 // The original vertical flowchart (native cFlowchartScene: constructor 0xf8fc, chart 0xfffc, update 0x110d4), using its
 // authored rows and interface atlas.
+import { menuX, arabicUI } from "./localize-ui.js";
 import { sprite } from "./ui.js";
 import { reflowNote } from "./reflow.js";
 import { chapterLine, flowChapter, localizedChapter } from "./chapters.js";
@@ -410,7 +411,7 @@ export async function openFlowchart(ui, vm, jump, keep = null, opts = {}) {
   // (zoomed, the view is the stage's width and a drag starts anywhere in it; at the game's size in x 0-1360, 0x6a0)
   view.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || (e.pointerType === "touch" && fingers.size > 1)) return;
-    const s = stage(), k = scale(), x = (e.clientX - s.left) / k, y = (e.clientY - s.top) / k;
+    const s = stage(), k = scale(), x = arabicUI() ? menuX(e.clientX, s) : (e.clientX - s.left) / k, y = (e.clientY - s.top) / k;
     dragged = false;
     if (x < 0 || x > (zoom === 1 ? 1360 : FLOW_VIEW.full) || y < 0 || y > viewHeight(zoom, tall)) return;
     press = { x: e.clientX, y: e.clientY, cur: e.clientY, curX: e.clientX, id: e.pointerId };

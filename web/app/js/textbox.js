@@ -1,5 +1,5 @@
 // textbox.js - dialogue shown a line at a time over the picture, on a full page that clears when the page ends.
-import { LAYERS, ORIG, ZH, asset } from "./lang.js";
+import { LAYERS, ORIG, ZH, RTL, asset } from "./lang.js";
 const el = () => document.getElementById("text");
 const panel = () => document.getElementById("panel");
 // Italics: U+E000 plus the ASCII code (the game font's slanted letters at U+E021-E07E). Written as escapes: the raw
@@ -382,6 +382,17 @@ export function lineAlpha(lines, j, target = DIM_TARGET) {
 // when F1110 is 0; it is drawn over the window, also while the window is closed.
 export const NOTE = { name: "tw___________", delay: 3500, rate: 1 / 36 };
 
+// The letters a line is typed in. Arabic: a letter with its marks (harakat, shadda, tanween) is one, so a mark never sits in a span of its own
+// apart from the letter it rests on (it would be drawn on a dotted circle), and the letters' spans keep their joins (the browser shapes across them).
+const GRAPHEMES = RTL && globalThis.Intl?.Segmenter ? new Intl.Segmenter("ar", { granularity: "grapheme" }) : null;
+export function lettersOf(text) {
+  if (!RTL || !/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-ﻼ]/.test(text)) return [...text];
+  if (GRAPHEMES) return Array.from(GRAPHEMES.segment(text), (g) => g.segment);
+  const out = [];
+  for (const ch of text) { if (/\p{M}/u.test(ch) && out.length) out[out.length - 1] += ch; else out.push(ch); }
+  return out;
+}
+
 // A line's element on the page: its colour, outline, and whether it goes on the row before (@x).
 function newSegment(color = 0, edge = 0, glued = false) {
   const seg = document.createElement("span");
@@ -411,7 +422,7 @@ export function fillSegment(seg, markup) {
       }
       return;
     }
-    const letters = [...text];
+    const letters = lettersOf(text);
     for (let n = 0; n < letters.length; n++) {
       const ch = letters[n];
       if (ch === "\n" || ch === ROW) {
@@ -490,7 +501,7 @@ export function fillSegment(seg, markup) {
       // the reading's letters fill in across its base (0xc0684, listing 0xc09d4-0xc0ab4: N2-120)
       const letters = [];
       const at = p.rubyAt || [], len = p.rubyLen || [...p.ruby].length;
-      [...p.ruby].forEach((ch, k) => {
+      lettersOf(p.ruby).forEach((ch, k) => {
         const c = document.createElement("span");
         c.className = "ch";
         c.textContent = ch;
@@ -1116,7 +1127,8 @@ export class TextBox {
     const r = rs[rs.length - 1];
     const stage = document.getElementById("stage").getBoundingClientRect();
     const scale = stage.width / 1920;
-    return { x: (r.right - stage.left) / scale, y: (r.bottom - stage.top) / scale };
+    // (right to left: the text ends at its last row's left edge, and the mark goes before it there: main.js onWait)
+    return { x: ((RTL ? r.left : r.right) - stage.left) / scale, y: (r.bottom - stage.top) / scale, rtl: RTL };
   }
 
   // The text box's row pitch and the top of the first free row, in stage pixels, with whether the page has text.

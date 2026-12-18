@@ -1,3 +1,4 @@
+import { AR } from "./lang.js";
 // uifx.js - the moving parts of the title screen and the system menu, as the original draws them (see ANIMATIONS.md,
 // "Title screen and system menu"). The original counts in frames at 60 a second; so do these, with fractions.
 
@@ -931,6 +932,8 @@ export const GALLERY_OPEN = { hold: 0.35, cascade: 0.49, scrollBar: 0.245, secon
 // white for 5 and 37 (5 turns black after 60 frames), black otherwise. The prologue (4) starts music 2 at frame 21600
 // (360 s), or at once when it is passed early.
 export const STORY_MOVIES = { 4: [2, 23040], 5: [0, 6420], 6: [1, 6300], 35: [3, 18961], 36: [4, 8880], 37: [5, 15240] };
+// The Arabic edition's ed02_ciel (36) ends with the Arabization team's card (arabization/tools/ed02_render.py): 203 frames at 30 longer.
+if (AR) STORY_MOVIES[36] = [4, 8880 + 203 * 2];
 // What the port asks before a try to pass a movie goes through (the game asks nothing; these are at the user's request): the prologue's first
 // showing, which the game cannot pass, may be left after a question; the two opening songs cannot be passed the first time and ask from then
 // on; the three end credits (ed01_arc, ed02_ciel, ed03_ciel) always ask. Null: no question, the movie's own rule decides.

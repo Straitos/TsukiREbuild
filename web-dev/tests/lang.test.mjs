@@ -16,7 +16,7 @@ const read = (rel) => JSON.parse(readFileSync(new URL(rel, ASSETS), "utf8"));
 const there = (rel) => existsSync(new URL(rel, ASSETS));
 
 test("the language is English unless Japanese or Chinese was chosen; the address can name one for a visit", () => {
-  assert.deepEqual(LANGS, ["en", "ja", "zh", "pt", "ru"]);
+  assert.deepEqual(LANGS, ["en", "ja", "zh", "pt", "ru", "ar"]);
   assert.equal(LANG, "en");
   assert.equal(ORIG, false);
   assert.deepEqual(LAYERS, []);
@@ -119,7 +119,7 @@ test("Portuguese: a fourth language, on the English scripts, a Portuguese device
   const U = await import("../../web/app/js/update.js");
   assert.deepEqual(U.LANG_DIRS.pt, ["pt"]);
   assert.equal(U.LANG_NAMES.pt, "Portuguese");
-  assert.deepEqual((await import("../../web/app/js/languages.js")).foldersOf(), ["ja", "zh", "pt", "ru"], "the apps are built without it (app_manifest.py reads the same table)");
+  assert.deepEqual((await import("../../web/app/js/languages.js")).foldersOf(), ["ja", "zh", "pt", "ru", "ar"], "the apps are built without it (app_manifest.py reads the same table)");
   assert.ok(H.LANG_NOW.pt);
 });
 
@@ -544,4 +544,53 @@ test("Russian: a fifth language with scripts of its own, all of the translators'
   assert.match(vmjs, /else if \(!rewind && LANG === "ru" && s\.ops === undefined && \/\^QA_\/\.test\(s\.name \|\| ""\)\) s = await this\.carry\(\{ \.\.\.s, lang: "en" \}\);/);
   assert.match(vmjs, /fetch\(asset\("\/assets\/scripts\/zlines\.json"\)\)/);
   assert.match(vmjs, /lang: LANG, ops: this\.script\.ops\?\.length,/);
+});
+
+// ---- Arabic (web-dev/tools/build_ar.py: فريق الحلم المتجدد's translation, from their patch for the port's Windows app) ------------------------
+test("Arabic: a sixth language on the English scripts, read right to left; the translators' text as they made it, and English never fetches it", { skip: !there("ar/index.json") }, async () => {
+  const T = await import("../../web/app/js/languages.js");
+  const { deviceLang, AR, RTL } = await import("../../web/app/js/lang.js");
+  assert.equal(T.scriptsOf("ar"), "en", "the English scripts, with its text.json over them");
+  assert.deepEqual(T.layersOf("ar"), ["ar"]);
+  assert.equal(T.isOriginal("ar"), false);
+  assert.equal(T.isRtl("ar"), true);
+  assert.equal(deviceLang({ languages: ["ar-SA", "en"] }), "ar");
+  assert.equal(AR, false, "(the tests run in English)");
+  assert.equal(RTL, false);
+  const text = read("ar/text.json"), files = read("ar/index.json").files;
+  assert.equal(text.length, read("text.json").length, "a line for every line");
+  assert.ok(text.filter((t) => /[؀-ۿ]/.test(t)).length > 42000, "and in Arabic");
+  for (const f of files) assert.ok(there(`ar/${f}`), f);
+  for (const f of ["system.json", "flowchart.json", "gallery.json", "images.json", "text.json"]) assert.ok(files.includes(f), f);
+  assert.ok(files.filter((f) => f.startsWith("movie/")).every((f) => f.endsWith(".mp4")), "the movies only, no leftovers");
+  // its fonts are loose files the stylesheet names, with their licences beside them
+  const css = readFileSync(new URL("../../web/app/style.css", import.meta.url), "utf8");
+  for (const [, f] of css.matchAll(/url\("\/assets\/ar\/(fonts\/[^"]+)"\)/g)) assert.ok(files.includes(f), f);
+  // the 214 KB dictionary of the edition's words is fetched in Arabic only (localize-ui.js), and every Arabic change in the app waits on AR
+  const loc = readFileSync(new URL("../../web/app/js/localize-ui.js", import.meta.url), "utf8");
+  assert.match(loc, /AR \|\| UILANG === 'ar' \? await import\('\.\/strings-ar\.js'\)/);
+  const js = (n) => readFileSync(new URL(`../../web/app/js/${n}`, import.meta.url), "utf8");
+  for (const n of ["ui.js", "main.js", "confart.js", "gallery.js", "flowchart.js", "renderer.js", "sitewords.js", "words.js", "vm.js", "textbox.js", "uifx.js", "touch.js"])
+    assert.doesNotMatch(js(n), /from ["']\.\/strings-ar\.js["']/, `${n}: the dictionary comes through localize-ui.js`);
+});
+
+// Arabic lecture boards (ar-board-layout.js): the team's board pictures have their ink mirrored about the picture's middle, while the scripts (the
+// English ones) frame the side the English ink is on. Each board picture is mirrored about the screen's centre, and its highlight panels with it.
+test("Arabic boards are mirrored about the screen's centre, their panels too, other layers left alone", async () => {
+  const { adjustArabicBoardPanels } = await import("../../web/app/js/ar-board-layout.js");
+  const group = { id: 7 };
+  const board = { image: "img2378", z: 5, ready: {} }, reveal = { image: "IMG2378", z: 6, ready: {} }, other = { image: "img0001", z: 7, ready: {} };
+  // a board at zoom 2 whose picture's middle sits at x 300 (pivot 0): its ink axis is 300 - 1.5 * 2 = 297
+  const at = (clip) => ({ x: 300, y: 500, zx: 2, zy: 2, rot: 0, alpha: 1, pivot: [0, 0], clip });
+  const placed = new Map([[board, at(null)], [reveal, at({ rect: [100, 200, 400, 60], group })], [other, { ...at(null), x: 50 }]]);
+  adjustArabicBoardPanels(placed, [board, reveal, other]);
+  assert.equal(placed.get(board).x, 300 + 1920 - 2 * 297);
+  assert.equal(placed.get(reveal).x, 300 + 1920 - 2 * 297);
+  assert.equal(placed.get(other).x, 50);
+  // the panel 100..500 across shows 1420..1820 (and the team's padding of 32 and 18 round it)
+  assert.deepEqual(placed.get(reveal).clip.rect, [1920 - 100 - 400 - 32, 200 - 18, 400 + 64, 60 + 36]);
+  // a board already centred on the screen stays where it is
+  const centred = new Map([[board, { ...at(null), x: 963 }]]);
+  adjustArabicBoardPanels(centred, [board]);
+  assert.equal(centred.get(board).x, 963);
 });

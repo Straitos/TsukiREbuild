@@ -1,4 +1,4 @@
-// sitewords.js - the opening page's own words (home.js, welcome.js) in Japanese, Chinese, Portuguese and Russian. The page is written in English; as it is drawn, each string is
+// sitewords.js - the opening page's own words (home.js, welcome.js) in Japanese, Chinese, Portuguese, Russian and Arabic. The page is written in English; as it is drawn, each string is
 // looked up here by its English (tr) and shown in the language of the page (lang.js UILANG: the game's, or in an app where none has been chosen, the
 // device's), or as it is where there is no entry. Words made of parts (a file name, a size, a list of plates) are matched by PATTERNS instead.
 // Every string the page can show has an entry in both (web-dev/tests/sitewords.test.mjs walks them all), so a change to the English shows there.
@@ -6,13 +6,20 @@
 import { UILANG } from "./lang.js";
 import { SITE_JA, SITE_ZH, SITE_PT, PATTERNS_JA, PATTERNS_ZH, PATTERNS_PT } from "./sitewords-table.js";
 import { SITE_RU, PATTERNS_RU } from "./sitewords-ru.js";   // (Russian's table is a file of its own: it has the game's screens' words too, words.js)
+import { SITE_AR, PATTERNS_AR } from "./sitewords-ar.js";   // (Arabic's too, the translators' own)
+import { translateUI } from "./localize-ui.js";   // (and their dictionary of the game's words, fetched only in Arabic)
 
-export const TABLES = { ja: SITE_JA, zh: SITE_ZH, pt: SITE_PT, ru: SITE_RU };
-export const PATTERNS = { ja: PATTERNS_JA, zh: PATTERNS_ZH, pt: PATTERNS_PT, ru: PATTERNS_RU };
+export const TABLES = { ja: SITE_JA, zh: SITE_ZH, pt: SITE_PT, ru: SITE_RU, ar: SITE_AR };
+export const PATTERNS = { ja: PATTERNS_JA, zh: PATTERNS_ZH, pt: PATTERNS_PT, ru: PATTERNS_RU, ar: PATTERNS_AR };
 
 // The string in the page's language (or `lang`): the table's entry, else the first pattern that matches, else the English as it is.
 export function tr(text, lang = UILANG) {
   if (typeof text !== "string" || lang === "en" || !text) return text;
+  // Arabic: the translators' dictionary first (their wording, strings-ar.js); their page table only where it has no entry
+  if (lang === "ar") {
+    const own = translateUI(text);
+    if (own !== text && /[؀-ۿ]/.test(own)) return own;
+  }
   const table = TABLES[lang];
   if (!table) return text;
   if (Object.hasOwn(table, text)) return table[text];

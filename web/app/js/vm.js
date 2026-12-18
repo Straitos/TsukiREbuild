@@ -1,4 +1,5 @@
 // vm.js - runs the game's scripts. Each command changes layers, audio, text or variables; a few wait for something.
+import { hasArabic } from "./arabic-text.js";
 import { parseOpts } from "./audio.js";
 import { AnimationClock, Motion, START_ONLY, Value, layerState, setBlurLookup } from "./animation.js";
 import { carrySway, makeEffect, rebaseEffect, settleHaze } from "./effects.js";
@@ -1411,7 +1412,7 @@ export class VM {
   lineText(id, nth = 0) {
     const t = this.lines?.[id] ?? "";
     if (ORIG) return this.script?.rows?.[this.pc - 1]?.[nth] ?? t;
-    if (!t.includes("\n")) return t;
+    if (hasArabic(t) || !t.includes("\n")) return t;
     const s = this.script;
     // The Q&A corners were broken by hand for their balloons, and the game shows those rows as they are: their breaks stay.
     if (/^QA/.test(s?.name || "")) return t;

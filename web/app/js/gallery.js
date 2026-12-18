@@ -1,6 +1,7 @@
 // gallery.js - the gallery as the game has it: one screen with the column at the left (CG Gallery, Music Player,
 // Flowchart, Movie, Ending List, Title) and the chosen section beside it. Tables come from web/assets/gallery.json
 // (tools/build_gallery.py); what is unlocked comes from vm.unlocks. Positions are measured from the game.
+import { menuX, arabicUI } from "./localize-ui.js";
 import { sprite } from "./ui.js";
 import { LAYOUT as END, endingList } from "./endings.js";
 import { ButtonState, EASE, GALLERY_OPEN, MenuBgFade, Tween, fadeIn, fadeOut, wheelPixels } from "./uifx.js";
@@ -973,7 +974,7 @@ export function openGallery(ui, vm, env, start = session.section || "cg", opts =
         g.save();
         g.imageSmoothingQuality = "high";   // as the page scales the picture, so the cover matches it
         g.translate(view.cx - w / 2, view.cy - h / 2);
-        if (view.mirror) { g.translate(w, 0); g.scale(-1, 1); }
+        if (view.mirror !== arabicUI()) { g.translate(w, 0); g.scale(-1, 1); }
         g.drawImage(img, view.r.x * sx, view.r.y * sy, view.r.w * sx, view.r.h * sy, 0, 0, w, h);
         g.restore();
       }
@@ -1018,11 +1019,12 @@ export function openGallery(ui, vm, env, start = session.section || "cg", opts =
       if (pinched) {
         if (fingers.size < 2 || !view || phase !== "idle") return;
         const [a, b] = [...fingers.values()], r = box.getBoundingClientRect(), k2 = SW / r.width, z = pinch(pinched.a, pinched.b, a, b);
-        zoomTo(pinched.scale * z.ratio, [(z.at[0] - r.left) * k2, (z.at[1] - r.top) * k2]);
+        if (arabicUI()) zoomTo(pinched.scale * z.ratio, [menuX(z.at[0], r, SW), (z.at[1] - r.top) * k2]);
+        else zoomTo(pinched.scale * z.ratio, [(z.at[0] - r.left) * k2, (z.at[1] - r.top) * k2]);
         return;
       }
       if (!drag || !view || phase !== "idle") return;
-      const dx = (e.clientX - drag.x) * drag.k, dy = (e.clientY - drag.y) * drag.k;
+      const dx = (e.clientX - drag.x) * drag.k * (arabicUI() ? -1 : 1), dy = (e.clientY - drag.y) * drag.k;
       if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
       drag.x = e.clientX; drag.y = e.clientY;
       if (drag.swipe) return;
@@ -1045,7 +1047,8 @@ export function openGallery(ui, vm, env, start = session.section || "cg", opts =
       e.stopPropagation();
       if (!view || phase !== "idle") return;
       const r = box.getBoundingClientRect(), k2 = SW / r.width;
-      zoomTo(view.scale * Math.pow(1.0015, -e.deltaY), [(e.clientX - r.left) * k2, (e.clientY - r.top) * k2]);
+      if (arabicUI()) zoomTo(view.scale * Math.pow(1.0015, -e.deltaY), [menuX(e.clientX, r, SW), (e.clientY - r.top) * k2]);
+      else zoomTo(view.scale * Math.pow(1.0015, -e.deltaY), [(e.clientX - r.left) * k2, (e.clientY - r.top) * k2]);
     }, { passive: false });
     // a click goes on to the next picture, as a swipe does (0xc56c: the touch flag 0x10)
     box.addEventListener("click", (e) => { e.stopPropagation(); if (!moved && phase === "idle" && change(1)) ui.sound(0); });
@@ -1167,7 +1170,8 @@ export function openGallery(ui, vm, env, start = session.section || "cg", opts =
     };
     const fraction = (s, e) => {
       const r = s.track.getBoundingClientRect(), k = r.width / (MUSIC.sliderX1 - MUSIC.sliderX0 + 16);
-      return Math.max(0, Math.min(1, (e.clientX - r.left - 8 * k) / (r.width - 16 * k)));
+      const fraction = (e.clientX - r.left - 8 * k) / (r.width - 16 * k);
+      return Math.max(0, Math.min(1, arabicUI() ? 1 - fraction : fraction));
     };
     // both bars take the pointer: a press or a drag along the volume sets it (touch, 0x1e7d4), and along the position
     // moves the track there (the game's position bar only showed it)

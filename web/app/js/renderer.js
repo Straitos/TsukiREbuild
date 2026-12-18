@@ -2,6 +2,8 @@
 // Screen: 1920 x 1080. Script coordinates are 480 x 272 from the top left (4 and 1080/272 pixels per unit).
 // The game's logical screen is 1280 wide: a stored image is drawn at 1.5 screen pixels per stored pixel, times its zoom.
 import { layerState, Value } from "./animation.js";
+import { adjustArabicBoardPanels } from "./ar-board-layout.js";
+import { AR as AR_BOARDS } from "./lang.js";
 import { clipShift, hazeConstants, impactPixels, layerShiftPixels } from "./effects.js";
 import { place, clipGeometry, panelRuns, groupModes, plainGroups, groupCoverage, groupNeedsBuffer, groupOpacity, groupRelative, blurSigma, blurName } from "./transform.js";
 import { grainSample, linesDone, linesSample, splitDone, splitSample } from "./screenfx.js";
@@ -1249,6 +1251,7 @@ export class Renderer {
     const sorted = layers.map((l) => views.get(l)).sort((a, b) => a.z - b.z || a.id - b.id);
     const info = (name) => (name && this.images ? this.images[name.toUpperCase()] : null);
     const placed = place(sorted, states, info, byId);
+    if (AR_BOARDS) adjustArabicBoardPanels(placed, sorted);
     // SHOK moves every layer and every panel clip (0x34440, 0x32050); the text window stays put while it runs
     // (0x391a0, 0xafeb9c). A clip also moves with its owner's quake and shake (0x32050), and so do the layers linked
     // to it (0x37f50 adds the clip's origin) unless SACL; each layer adds its own as 0x34440 chooses (effects.js).

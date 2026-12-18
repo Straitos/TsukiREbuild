@@ -30,16 +30,17 @@ test("the table is JSON between its two marks, and is what the module exports", 
 });
 
 test("the lists the page shows and the apps use are the ones it had written out", () => {
-  assert.deepEqual(L.LANGS, ["en", "ja", "zh", "pt", "ru"]);
-  assert.deepEqual(H.LANG_PLATES, [{ lang: "en", plate: "ENGLISH" }, { lang: "ja", plate: "日本語" }, { lang: "zh", plate: "中文" }, { lang: "pt", plate: "PORTUGUÊS" }, { lang: "ru", plate: "РУССКИЙ" }]);
-  assert.deepEqual(H.LANG_ROWS.map((r) => r[0]), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ", "ESPAÑOL"]);
-  assert.equal(H.langLineFor("android").note, "日本語, 中文, PORTUGUÊS and РУССКИЙ are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.");
-  assert.deepEqual(Object.keys(H.LANG_NOW), ["en", "aniplex", "ja", "zh", "pt", "ru", "change"]);
-  assert.deepEqual(U.LANG_DIRS, { ja: ["ja"], zh: ["ja", "zh"], pt: ["pt"], ru: ["ru"] });
-  assert.deepEqual(U.LANG_NAMES, { en: "English", ja: "Japanese", zh: "Chinese", pt: "Portuguese", ru: "Russian" });
+  assert.deepEqual(L.LANGS, ["en", "ja", "zh", "pt", "ru", "ar"]);
+  assert.deepEqual(H.LANG_PLATES, [{ lang: "en", plate: "ENGLISH" }, { lang: "ja", plate: "日本語" }, { lang: "zh", plate: "中文" }, { lang: "pt", plate: "PORTUGUÊS" }, { lang: "ru", plate: "РУССКИЙ" }, { lang: "ar", plate: "العربية" }]);
+  assert.deepEqual(H.LANG_ROWS.map((r) => r[0]), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ", "العربية", "ESPAÑOL"]);
+  assert.equal(H.langLineFor("android").note, "日本語, 中文, PORTUGUÊS, РУССКИЙ and العربية are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.");
+  assert.deepEqual(Object.keys(H.LANG_NOW), ["en", "aniplex", "ja", "zh", "pt", "ru", "ar", "change"]);
+  assert.deepEqual(U.LANG_DIRS, { ja: ["ja"], zh: ["ja", "zh"], pt: ["pt"], ru: ["ru"], ar: ["ar"] });
+  assert.deepEqual(U.LANG_NAMES, { en: "English", ja: "Japanese", zh: "Chinese", pt: "Portuguese", ru: "Russian", ar: "Arabic" });
   assert.deepEqual(["en", "ja", "zh", "pt", "ru", undefined, "xx"].map((c) => L.scriptsOf(c)), ["en", "ja", "zh", "en", "ru", "en", "xx"]);
-  assert.deepEqual(["en", "ja", "zh", "pt", "ru"].map((c) => T.htmlLangOf(c)), ["en", "ja", "zh-Hans", "pt-BR", "ru"]);
-  assert.deepEqual(["en", "ja", "zh", "pt", "ru"].map((c) => T.isOriginal(c)), [false, true, true, false, false]);
+  assert.deepEqual(["en", "ja", "zh", "pt", "ru", "ar"].map((c) => T.htmlLangOf(c)), ["en", "ja", "zh-Hans", "pt-BR", "ru", "ar"]);
+  assert.deepEqual(["en", "ja", "zh", "pt", "ru", "ar"].map((c) => T.isOriginal(c)), [false, true, true, false, false, false]);
+  assert.deepEqual(["en", "ja", "zh", "pt", "ru", "ar"].map((c) => T.isRtl(c)), [false, false, false, false, false, true], "Arabic alone is read right to left");
   assert.deepEqual(T.borrowsOf(), { pt: ["ja/movie/prologue.mp4"] }, "Portuguese's prologue is the Japanese movie, with its lines over it");
   assert.deepEqual(T.gatedOf(), [], "no language waits on its folder: the opening page asks for none");
 });
@@ -54,19 +55,19 @@ test("a language on its way is listed and cannot be chosen: not by address, not 
 test("a new row reaches every list: plates, rows, PLAY's line, the apps' folders, names and note, its layers and scripts", () => {
   const xx = { code: "xx", plate: "XISH", name: "Xish", row: "A translation.", start: "The game starts in XISH.", layers: ["xx"], scripts: "en", html: "xx", device: true, download: true };
   const t = [...T.LANGUAGE_TABLE.slice(0, -1), xx, T.LANGUAGE_TABLE.at(-1)];
-  assert.deepEqual(T.codesOf(t), ["en", "ja", "zh", "pt", "ru", "xx"]);
+  assert.deepEqual(T.codesOf(t), ["en", "ja", "zh", "pt", "ru", "ar", "xx"]);
   assert.deepEqual(T.platesOf(t).at(-1), { lang: "xx", plate: "XISH" });
-  assert.deepEqual(T.rowsOf(t).map((r) => r[0]), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ", "XISH", "ESPAÑOL"]);
+  assert.deepEqual(T.rowsOf(t).map((r) => r[0]), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ", "العربية", "XISH", "ESPAÑOL"]);
   assert.equal(T.startLinesOf(t).xx, "The game starts in XISH.");
   assert.deepEqual(T.langDirsOf(t).xx, ["xx"]);
-  assert.deepEqual(T.foldersOf(t), ["ja", "zh", "pt", "ru", "xx"]);
-  assert.deepEqual(T.packedOf(t), ["ja", "zh", "pt", "ru"], "a text-only language has no packs (Portuguese and Russian have pictures and movies of their own)");
+  assert.deepEqual(T.foldersOf(t), ["ja", "zh", "pt", "ru", "ar", "xx"]);
+  assert.deepEqual(T.packedOf(t), ["ja", "zh", "pt", "ru", "ar"], "a text-only language has no packs (Portuguese, Russian and Arabic have pictures and movies of their own)");
   assert.equal(T.namesOf(t).xx, "Xish");
-  assert.equal(T.downloadNoteOf(t), "日本語, 中文, PORTUGUÊS, РУССКИЙ and XISH are downloaded the first time they are chosen.");
+  assert.equal(T.downloadNoteOf(t), "日本語, 中文, PORTUGUÊS, РУССКИЙ, العربية and XISH are downloaded the first time they are chosen.");
   assert.deepEqual(T.layersOf("xx", false, t), ["xx"]);
   assert.equal(T.scriptsOf("xx", t), "en");
-  assert.deepEqual(T.deviceCodes(t), ["en", "ja", "zh", "pt", "ru", "xx"]);
-  assert.equal(H.langLineFor("android", t).note.split("\n")[0], "日本語, 中文, PORTUGUÊS, РУССКИЙ and XISH are downloaded the first time they are chosen.");
+  assert.deepEqual(T.deviceCodes(t), ["en", "ja", "zh", "pt", "ru", "ar", "xx"]);
+  assert.equal(H.langLineFor("android", t).note.split("\n")[0], "日本語, 中文, PORTUGUÊS, РУССКИЙ, العربية and XISH are downloaded the first time they are chosen.");
   // gated: shown only where its folder is
   assert.deepEqual(T.gatedOf([...t, { ...xx, code: "yy", gated: true }]).map((r) => r.code), ["yy"]);
   assert.ok(!T.deviceCodes([...t, { ...xx, code: "yy", gated: true }]).includes("yy"), "no device starts in a language not yet released");

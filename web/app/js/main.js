@@ -23,7 +23,13 @@ import { savesReplaced } from "./savefile.js";
 import { Preloader, RANK, movieUrl, fontsFor } from "./preload.js";
 import { subsFor, showSubs } from "./subs.js";
 import { REWIND_FIXED, ROUTE_FLAGS, fvar } from "./flowchart-model.js";
+import { installArabicUI } from "./localize-ui.js";
+import { installTypography, resetTypography } from "./typography.js";
+import { AR as AR_EDITION } from "./lang.js";
 import { CLICK_MARK, STORY_MOVIES, TITLE_MOVIE_LOOP, movieLook, movieQuestion, nextTitleStage, titleMusic as titleTrack, titleVariant } from "./uifx.js";
+
+// (Arabic: the mirrored interface, its words and the chosen font: arabic_patch)
+if (AR_EDITION) { installTypography(); installArabicUI(); }
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -163,7 +169,7 @@ function onWait(on, pageEnd) {
   if (!p) return;
   // Native 0x391a0 puts the mark 2 units (6 px) after the end of the text, 3.5 units below it, or 5.5 for the page
   // mark (F799 = 1): 2 units (4.82 px) lower.
-  m.style.left = `${Math.min(1840, p.x + 6)}px`;
+  m.style.left = p.rtl ? `${Math.max(0, p.x - 6 - 42.12)}px` : `${Math.min(1840, p.x + 6)}px`;
   m.style.top = `${p.y - 44 + (pageEnd && !text.balloon ? 2 * (1080 / 448) : 0)}px`;
   m.classList.toggle("page", !!pageEnd);
   // In a balloon (styles 3-32) the mark is the third kind, pageBreak_ciel_a, at the text's end plus 4 units across
@@ -1001,7 +1007,7 @@ ui.touch = touch.on ? touch : null;   // the screens ask it for their touch layo
 ui.env = {
   newGame, startStory, firstLaunch: () => firstLaunch, loadSave, makeSave, toTitle, flowchart, gallery, toast, settings, titleVideo, titleHold, titleMusic,
   setSetting, autosaves, preloadGallery, presenceAvailable: () => presenceAvailable,
-  resetSettings: () => { settings = { ...DEFAULTS }; ui.env.settings = settings; for (const [k, v] of Object.entries(settings)) setSetting(k, v); audio.resetVolumes(); keys.reset(); pad.config.reset(); ui.refreshHints?.(); },
+  resetSettings: () => { settings = { ...DEFAULTS }; ui.env.settings = settings; for (const [k, v] of Object.entries(settings)) setSetting(k, v); audio.resetVolumes(); keys.reset(); pad.config.reset(); ui.refreshHints?.(); if (AR_EDITION) resetTypography(); },
   toggleAuto, toggleSkip, rewind,
   // the quick bar's own (ui.buildPanel): the log, hiding the text, full screen, and the system menu (row: opened on Save 0, Load 1 or Config 2)
   log: () => { if (vm.running && !vm.choosing) ui.backlog(); },
@@ -1311,6 +1317,7 @@ async function soundNotice() {
   // Japanese and Chinese: the game's own text face (style.css html.ja, html.zh), fetched before the first line is set so that no letter is drawn in another
   if (ORIG) wanted.push(fontsFor(LANG).story[0]);
   if (RU) wanted.push('44px "Russian Story"');   // (Russian's story face, style.css html[lang="ru"])
+  if (AR_EDITION) wanted.push('28px "Noto Sans Arabic AR"', '46px "Amiri AR"');   // (Arabic's interface and story faces, style.css html.ar)
   await Promise.race([Promise.all(wanted.map((f) => document.fonts?.load?.(f)?.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
   // The quick bar's art is made here, on the black before the first screen, so that its first opening looks like every other.
   ui.buildPanel();

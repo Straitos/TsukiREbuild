@@ -1,4 +1,7 @@
 // ui.js - the game's own screens, drawn with its interface art (web/assets/ui). Positions are measured from the game.
+import { translateUI, menuX, menuKey } from "./localize-ui.js";
+import { addTypographyRows } from "./typography.js";
+import { addGlossaryLink } from "./glossary.js";
 import { CHARACTERS } from "./audio.js";
 import { DragFlick } from "./flowchart-model.js";
 import { allEpisodesDone } from "./endings.js";
@@ -11,7 +14,7 @@ import { ACTIONS, MENU_KEYS, MOUSE, SLOTS, canBind, keyLabel, keyName } from "./
 import { PadConfig, leftStickScrollY, padControlsList } from "./gamepad.js";
 import { chapterNamed, localizedChapter, menuChapter, sceneName } from "./chapters.js";
 import { TOUCH, TOUCH_CONTROLS, TOUCH_HINTS, barPlace } from "./touch.js";
-import { JA, ZH, PT, RU, ORIG, LANG, asset, has } from "./lang.js";
+import { JA, ZH, PT, RU, AR, ORIG, LANG, asset, has } from "./lang.js";
 import { say } from "./words.js";
 import { KeptArt } from "./kept.js";
 import { MEMORY } from "./memory.js";
@@ -38,6 +41,19 @@ export const PHASE_NAMES = [
 ];
 
 const url = (pack, name) => asset(`/assets/ui/${pack}/${name}.webp`);
+
+// The translating team's credit under the title's copyright (arabic_patch): a link, kept unmirrored (.ar-keep).
+function teamCredit() {
+  const a = document.createElement("a");
+  a.className = "ar-title-credit ar-keep";
+  a.href = "https://etrdream.com/";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.setAttribute("aria-label", "فريق الحلم المتجدد");
+  const span = (cls, text) => { const e = document.createElement("span"); if (cls) e.className = cls; e.textContent = text; return e; };
+  a.append(span("", "فريق الحلم المتجدد"), span("ar-credit-dot", "·"), span("ar-credit-x", "etrdream.com"));
+  return a;
+}
 
 // A piece of an atlas at a place on the 1920 x 1080 stage.
 export function sprite(pack, name, x, y, w, h, sx = 0, sy = 0, cls = "") {
@@ -127,6 +143,7 @@ function named(el, chapter) {
 }
 // (trim: the strokes pared to the game's light lettering; Russian's words are drawn as the face has them, pared Cyrillic loses its thin strokes)
 function noteLabel(text, trim = true) {
+  if (AR) text = translateUI(text);
   const T = NOTE_LABEL, K = 2, pad = 4;
   try {
     const el = document.createElement("canvas"), probe = el.getContext("2d");
@@ -140,6 +157,7 @@ function noteLabel(text, trim = true) {
     const width = Math.ceil(probe.measureText(text).width * squeeze) + 2 * pad, height = T.base + 8;
     el.width = width * K; el.height = height * K;
     el.style.width = `${width}px`; el.style.height = `${height}px`;
+    if (AR) el.classList.add("ar-keep");   // (the label is a picture of words: turned back on the mirrored screen)
     const g = el.getContext("2d");
     g.scale(K, K);
     g.translate(width - pad, T.base);
@@ -170,7 +188,7 @@ export const QUICK_BAR = { w: 117, h: 62, y: 29, pitch: 118, zone: 40 };
 // the buttons the game has no plate for.
 const PANEL_ART = { w: 220, h: 62, x: 10, dx: 232, y: 9, dy: 72, clean: 2, hole: [84, 136], edge: 12,
   ink: { icon: [74, 146, 14], word: [56, 167, 3] }, words: [5, 6],
-  text: { size: 32, base: 44, pare: 0.9, sample: "Q.SAVE", width: 88, margin: 12, font: '"PT Sans Narrow", "Ubuntu Condensed", "Arial Narrow", "PT Sans Narrow Bundled", "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+  text: { size: 32, base: 44, pare: 0.9, sample: "Q.SAVE", width: 88, margin: 12, font: '"PT Sans Narrow", "Ubuntu Condensed", "Arial Narrow", "PT Sans Narrow Bundled", ' + (AR ? '"Noto Sans Arabic AR", ' : '') + '"Segoe UI", "Helvetica Neue", Arial, sans-serif',
     rows: [["rgba(30, 30, 30, .62)", "rgba(0, 0, 0, .5)", 7], ["rgba(242, 246, 248, .95)", "rgba(110, 195, 255, .95)", 9],
       ["rgba(231, 247, 255, .95)", "rgba(150, 228, 255, .95)", 9], ["rgba(237, 255, 255, .78)", "rgba(255, 255, 255, .9)", 6]] } };
 // The sheet of the bar's buttons, one column a button and the art's four rows, as a picture's address; null where it
@@ -184,7 +202,9 @@ export function quickBarArt(defs, B, recolour = null) {
     const img = new Image();
     img.onerror = () => done(null);
     img.onload = () => { try { done(drawQuickBar(img, defs, B, recolour)); } catch (e) { console.warn("quick bar:", e.message); done(null); } };
-    img.src = url("MODEPNL_PARTS_JA", "mode_panel_btn_ja");
+    const go = () => { img.src = url("MODEPNL_PARTS_JA", "mode_panel_btn_ja"); };
+    // (Arabic: the words' face must be in before the canvas draws with it)
+    if (AR && document.fonts?.load) document.fonts.load('400 32px "Noto Sans Arabic AR"').then(go, go); else go();
   });
 }
 function drawQuickBar(img, defs, B, recolour = null) {
@@ -252,12 +272,13 @@ function drawQuickBar(img, defs, B, recolour = null) {
       if (d.art !== undefined) return;
       const word = document.createElement("canvas");
       word.width = W; word.height = H;
-      const w = word.getContext("2d"), label = d.label.toUpperCase();
+      const w = word.getContext("2d"), isAr = AR, label = isAr ? translateUI(d.label).toUpperCase() : d.label.toUpperCase();
       w.font = `400 ${T.size}px ${T.font}`;
       // (a word wider than its plate, as the opening page's Japanese and Chinese ones can be: drawn narrower to fit, its ends kept clear)
       const fit = Math.min(1, (W - 2 * T.margin) / ((w.measureText(label).width || 1) * squeeze));
       w.translate(W / 2, T.base);
-      w.scale(squeeze * fit, 1);
+      // (Arabic: the bar is shown mirrored, so the word is drawn turned back, right to left: arabic_patch)
+      if (isAr) { w.scale(-squeeze * fit, 1); w.direction = "rtl"; } else w.scale(squeeze * fit, 1);
       w.textAlign = "center";
       w.textBaseline = "alphabetic";
       w.fillStyle = fill;
@@ -689,6 +710,7 @@ export class UI {
 
   key(e) {
     if (!this.open) return;
+    if (AR && !this.binding) e = menuKey(e);
     // Full screen is one key on every screen (keys.js), except while the Controls page waits for a key to bind.
     if (!this.binding && this.keys?.action(e) === "fullscreen") {
       if (!e.repeat) this.env.fullscreen?.();
@@ -796,6 +818,7 @@ export class UI {
     prompt.style.opacity = "0";
     page.append(prompt);
     page.append(sprite("TITLE_PARTS_JA", "titlemenu__c_type-moon", 868, 1000, 184, 64));
+    if (AR) page.append(teamCredit());
     const black = this.blackout(page, 1);
     let state = "in", settle = FIRST_LAUNCH.settle, pulse = { alpha: 0, up: true };
     this.fadeBlack(black, 0, 0.012, () => { state = "settle"; });
@@ -929,7 +952,9 @@ export class UI {
     // moves (TOUCH.title): the logo smaller and higher, the rows at twice their size under it, a finger's width apart.
     const boxed = (cls) => (this.touch ? page.appendChild(Object.assign(document.createElement("div"), { className: `tbox ${cls}` })) : page);
     const logo = this.titleLogoLayer(boxed("t-logo"), { lumi: true, over: page });
-    boxed("t-copy").append(sprite("TITLE_PARTS_JA", "titlemenu__c_type-moon", 868, 1000, 184, 64));
+    const copyBox = boxed("t-copy");
+    copyBox.append(sprite("TITLE_PARTS_JA", "titlemenu__c_type-moon", 868, 1000, 184, 64));
+    if (AR) copyBox.append(teamCredit());
     const rowBox = boxed("t-rows");
     const start = (fn) => () => { this.env.titleVideo(false); fn(); };
     // The menu's buttons (group 10, table 0x65cbd8): titlemenu cells 296 x 72, normal from x 24, lit from 336, pressed
@@ -2020,7 +2045,9 @@ export class UI {
     win.append(sprite("DIALOG_PARTS_JA", "dialog_win", 0, 0, 824, 416));
     const q = document.createElement("div");
     q.className = "dialog-q";
-    q.textContent = question;
+    q.textContent = story || !AR ? question : String(translateUI(question) ?? "")
+      .replace(/^هل تريد تشغيل (?=«)/, "هل تريد تشغيل\n")
+      .replace(/(الحلقة|رقم) (\d+)/g, "$1\u00a0$2");
     box.append(backdrop, win, q);
     let frame = null;
     if (picture) {
@@ -2252,6 +2279,14 @@ export class UI {
       if (v === shown) return;
       shown = v;
       box.textContent = "";
+      if (AR) {
+        box.classList.add("ar-keep");
+        box.style.left = `${x - (String(v).length - 1) * CONFIG.digitStep}px`; box.style.top = `${y}px`;
+        box.style.width = `${(String(v).length - 1) * CONFIG.digitStep + CONFIG.digit}px`; box.style.height = `${CONFIG.digit}px`;
+        [...String(v)].forEach((d, k) => box.append(sprite("CONF_PARTS_JA", "config_number_ja", k * CONFIG.digitStep, 0,
+          CONFIG.digit, CONFIG.digit, CONFIG.digit * Number(d), 0)));
+        return;
+      }
       [...String(v)].reverse().forEach((d, k) => box.append(sprite("CONF_PARTS_JA", "config_number_ja", x - k * CONFIG.digitStep, y,
         CONFIG.digit, CONFIG.digit, CONFIG.digit * Number(d), 0)));
     };
@@ -2263,10 +2298,11 @@ export class UI {
   // value / max x 508 px (169.33 units, 0x2aa80) and a press on its hit box holds it: it follows the pointer
   // (sliderValue, whole values) until the press lets go (0x2b930 kind 4, 0x46f818); A held with Left / Right steps it.
   // The value shows in digits on top, the units digit at (dx, dy) (0x2d570 / 0x2d980, drawn after the widgets).
-  confSlider(body, top, row, [minusW, knobW, plusW], value, max, set, dx, dy) {
+  confSlider(body, top, row, [minusW, knobW, plusW], value, max, set, dx, dy, format = null) {
     const C = this.conf, span = CONFIG.track[1] - CONFIG.track[0];
     const knob = this.confButton(knobW.id, knobW.x, knobW.y);
-    const digits = this.confDigits(top, dx, dy);
+    // (format: a value shown in its own way, as the font's name: typography.js, arabic_patch)
+    const digits = format ? format(top, dx, dy) : this.confDigits(top, dx, dy);
     let v = Math.round(value);
     const show = () => { knob.moveTo(knobW.x + (v / max) * span, knobW.y); digits(v); };
     const apply = (nv) => {
@@ -2297,7 +2333,7 @@ export class UI {
     knob.step = step;
     // (the widgets' layer is the stage's width and starts at its left edge: read from it, the place holds when a touch device draws the screen larger)
     const stage = () => (this.touch ? body : document.getElementById("stage")).getBoundingClientRect();
-    const fromPointer = (e) => { const r = stage(); apply(sliderValue(((e.clientX - r.left) * 1920) / (r.width || 1920), max)); };
+    const fromPointer = (e) => { const r = stage(); apply(sliderValue(AR ? menuX(e.clientX, r) : ((e.clientX - r.left) * 1920) / (r.width || 1920), max)); };
     // A finger (a touch device) on the knob or the bar: which way it goes decides. Along the bar the knob follows it; up or
     // down, the page scrolls (touchDrag takes the press, or leaves it, by the same measure: e.sliderPress); lifted where it
     // came down, the knob goes there.
@@ -2414,7 +2450,7 @@ export class UI {
     let press = null, dragged = false;
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      const r = stage(), x = (e.clientX - r.left) / scale(), y = (e.clientY - r.top) / scale();
+      const r = stage(), x = AR ? menuX(e.clientX, r) : (e.clientX - r.left) / scale(), y = (e.clientY - r.top) / scale();
       const [rx, ry, rw, rh] = region || [0, 0, 1920, 1080];   // (no region: anywhere on the element)
       if (x < rx || x > rx + rw || y < ry || y > ry + rh) return;
       if (widgets && e.target.closest?.(widgets)) return;
@@ -2527,6 +2563,7 @@ export class UI {
   // The System page's samples (0x2d570, SampleFx): typed at the text speed set, in the "Text display" style, and started
   // again once the auto mode click wait has passed from the moment ten letters stand whole.
   typingSample(page, top, text, speedOf, fadeOf) {
+    if (AR) text = translateUI(text);
     const d = document.createElement("div");
     d.className = "confsample";
     d.style.top = `${top}px`;
@@ -2794,14 +2831,15 @@ export class UI {
     const sliderOf = (row) => [3, 4, 5].map((k) => grid[row].widgets.map((w, col) => ({ ...w, col })).find((w) => w.kind === k));
     const rows = n === 1 ? this.voiceRows(fromTitle) : [];
     // (a touch device shows less of the page at a time: what its shorter window hides is added to the range)
-    const max = (n === 1 ? voiceScrollMax(rows.length) : cfg.pages[n].scrollMax) + (this.touch ? TOUCH.config.clip - TOUCH.config.height : 0);
+    const isArabic = AR;
+    const max = (n === 1 ? voiceScrollMax(rows.length) : cfg.pages[n].scrollMax + (n === 0 && isArabic ? 364 : 0)) + (this.touch ? TOUCH.config.clip - TOUCH.config.height : 0);
     const page = this.configScroll(pageBox, max, M?.scroll[n] ?? 0);
     C.scroll = page.scroll;
     const { under, widgets, over } = page;
     const [bx, by] = CONFIG.pageBg;
     if (n === 0) {
       // system_bg (1432 x 1336); rows 0-11 of page 0's grid (widgets 0x37-0x4d)
-      const sheet = sprite("CONF_PARTS_JA", "system_bg", bx, by, 1432, 1336);
+      const sheet = sprite("CONF_PARTS_JA", "system_bg", bx, by, 1432, isArabic ? 1700 : 1336);
       sheet.style.backgroundImage = `url("${this.confTex("system_bg")}")`;
       under.append(sheet);
       // the samples (SYSMES 138 / 139) at (757, 306) and (757, 485), typing in the "Text display" style
@@ -2830,6 +2868,7 @@ export class UI {
       const rd = [];
       this.radio(widgets, 10, at[76], S.fadeRead !== false, () => this.env.setSetting("fadeRead", true), rd);
       this.radio(widgets, 11, at[77], S.fadeRead === false, () => this.env.setSetting("fadeRead", false), rd);
+      if (isArabic) { addTypographyRows(this, page); addGlossaryLink(this, page, fromTitle, isArabic); }
     } else {
       under.append(sprite("CONF_PARTS_JA", "sound_bg", bx, by, 1432, 328));
       // BGM, SE and menu volume (rows 0-2), each with Mute (config +4 / +8 / +10, mutes +0x64..0x66); SE has the Test
@@ -3033,6 +3072,8 @@ export class UI {
     });
     MOUSE.forEach(([label, what], k) => {
       const y = menuTop + L.head + k * L.row;
+      // (the Arabic edition's words for these come from its own dictionary, as the page is translated, not from CONTROLS_AR)
+      if (AR) { line(label, x2, y, half); cap(what, x2 + 360, y); return; }
       line(say(label), x2, y, half);
       cap(say(what), x2 + 360, y);
     });
@@ -3260,8 +3301,12 @@ export class UI {
       const P = "SELECT_PARTS_JA";
       const add = (el) => { box.append(el); return el; };
       const bg = add(sprite(P, "altermenu__I____bg", 0, 0, 1929, 1083));
-      const { pitch, next, used } = this.text.rows();
+      const { pitch: nativePitch, next, used } = this.text.rows();
       const items = list.map((r) => (typeof r === "string" ? { label: r, locked: false } : r));
+      // Enlarged Arabic marks need room between rows; Amiri's stacked marks can reach two em (arabic_patch).
+      const arabicRows = AR && /\p{Script=Arabic}/u.test(items.map((r) => r.label).join(""));
+      const fontSizeNow = () => parseFloat(getComputedStyle(document.getElementById("text")).fontSize) || 42;
+      const pitch = arabicRows ? Math.max(nativePitch, Math.ceil(fontSizeNow() * 2.1)) : nativePitch;
       // A blank row after the page's text (0x84e50 adds a row when the page has text). The rows stay on the stage.
       const top = Math.min(next + (used ? pitch : 0), 1080 - 40 - pitch * items.length);
       const labels = items.map((r) => r.label.replace(/@g/g, ""));
@@ -3565,6 +3610,7 @@ export class UI {
 
   // Keys for a bar opened by its key. True if the key was for the bar.
   panelKey(e) {
+    if (AR) e = menuKey(e);
     const p = this.panel;
     if (!this.panelOpen || !p.keyboard) return false;
     const k = e.key;

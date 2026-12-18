@@ -30,6 +30,8 @@
 //             the language (update.js) and does not hold the other language by it; where the file is not, the English movie plays (main.js playMovie)
 //   gated     shown only where its folder is: a language not yet released, played from a copy of the port that has its files. No device starts in
 //             it, and where its folder is not, the site plays English (lang.js langReady)
+//   rtl       its lines run right to left (Arabic): the story box, the log and the choices are set from the right edge, and the menus are shown as
+//             a mirror image, their words turned back (lang.js RTL, AR; localize-ui.js; style.css html.ar, html.ar-ui)
 //   coming    listed on LANGUAGE with no plate (on its way): not a language that can be chosen
 export const LANGUAGE_TABLE = /* languages: */ [
   { "code": "en", "plate": "ENGLISH", "name": "English", "row": "The Tsukihimates fan translation, or Aniplex's official one.",
@@ -48,6 +50,10 @@ export const LANGUAGE_TABLE = /* languages: */ [
     "row": "Living FLCL's Russian fan translation, finished for Arcueid's route and for Ciel's to its first ending: the rest is in English.",
     "start": "The game starts in РУССКИЙ, Living FLCL's Russian fan translation.", "layers": ["ru"], "scripts": "ru", "html": "ru",
     "device": true, "download": true, "packs": true },
+  { "code": "ar", "plate": "العربية", "name": "Arabic",
+    "row": "The Arabic fan translation by فريق الحلم المتجدد (etrdream.com), with its own menus, pictures and videos.",
+    "start": "The game starts in العربية, the Arabic fan translation by فريق الحلم المتجدد.", "layers": ["ar"], "scripts": "en", "html": "ar", "rtl": true,
+    "device": true, "download": true, "packs": true },
   { "code": "es", "plate": "ESPAÑOL", "row": "Taikutsu Translations' Spanish fan translation is in the works, expected in early 2027.", "coming": true }
 ] /* :languages */;
 // (ESPAÑOL: the user, 2026-11-17, "mention Spanish ... expected to release by early 2027"; no link on LANGUAGE: "too big link")
@@ -63,6 +69,7 @@ export const layersOf = (code, official = false, table = LANGUAGE_TABLE) => (off
 // Whose scripts a language plays (a save made in one is carried to the other's commands when they differ: vm.js restore).
 export const scriptsOf = (code, table = LANGUAGE_TABLE) => (code && rowOf(code, table)?.scripts) || code || "en";
 export const isOriginal = (code, table = LANGUAGE_TABLE) => !!rowOf(code, table)?.original;
+export const isRtl = (code, table = LANGUAGE_TABLE) => !!rowOf(code, table)?.rtl;
 export const htmlLangOf = (code, table = LANGUAGE_TABLE) => rowOf(code, table)?.html || "en";
 // The apps: the folders each downloaded language needs (lowest first), all such folders in order, those that come in packs, and the names.
 export const langDirsOf = (table = LANGUAGE_TABLE) => Object.fromEntries(playable(table).filter((r) => r.download).map((r) => [r.code, [...r.layers]]));

@@ -3,7 +3,7 @@
 // controls section"). Every other language, and every other page, keeps the English. The terms are the Chinese patch's own where it has one (its system
 // messages: 快进, 自动模式, 快速保存, 快速加载, 回到前面的场景, 跳到下一个场景, 日志, 倒带; its help bar: 确定, 返回, 移动, 页面变更, 滚动; its
 // gallery: 图像的切换, 扩大・缩小). The Chinese faces keep only the letters Chinese uses, and this file is read for them (build_zh.py used_letters).
-import { RU, ZH } from "./lang.js";
+import { AR, RU, ZH } from "./lang.js";
 import { tr } from "./sitewords.js";
 
 export const CONTROLS_ZH = {
@@ -84,6 +84,29 @@ export const CONTROLS_ZH = {
   "Off": "关",
 };
 
-// The Controls page's words in the language in use: Chinese where the table has them, else the English as it is.
+// Arabic (أميرة القمر): the same page's words.
+export const CONTROLS_AR = {
+  "Keyboard": "لوحة المفاتيح", "Click a key to change it.  Esc cancels, Backspace clears.": "انقر مفتاحًا لتغييره.  Esc للإلغاء، Backspace للمسح.",
+  "Menus": "القوائم", "Mouse": "الفأرة", "Touch": "اللمس", "Press a key": "اضغط مفتاحًا", "key": "مفتاح",
+  "Advance text": "متابعة النص", "Fast forward (while held)": "التسريع (مع الضغط المستمر)", "Skip read text: on / off": "تخطّي النص المقروء: تشغيل / إيقاف",
+  "Auto mode: on / off": "الوضع التلقائي: تشغيل / إيقاف", "Log": "السجلّ", "Previous message": "الرسالة السابقة", "Hide text": "إخفاء النص",
+  "Replay voice": "إعادة الصوت", "Quick save": "حفظ سريع", "Quick load": "تحميل سريع", "Return to previous scene": "العودة إلى المشهد السابق",
+  "Jump to next scene": "القفز إلى المشهد التالي", "Quick bar": "الشريط السريع", "Save": "حفظ", "Load": "تحميل", "Config": "الإعدادات",
+  "System menu": "قائمة النظام", "Full screen": "ملء الشاشة", "Move": "تحريك", "Choose": "اختيار", "Back": "رجوع", "Change page": "تغيير الصفحة",
+  "Scroll": "تمرير", "First / last": "الأول / الأخير", "Advance text, choose": "متابعة النص، اختيار", "System menu, back": "قائمة النظام، رجوع",
+  "Advance text, scroll": "متابعة النص، تمرير", "Left click": "نقرة يسرى", "Right click": "نقرة يمنى", "Wheel up": "العجلة للأعلى",
+  "Wheel down": "العجلة للأسفل", "Middle click": "نقرة وسطى", "Top edge": "أعلى الشاشة", "Space": "مسافة", "Tap": "لمسة",
+  "Control panel": "لوحة التحكّم", "Swipe down, or tap the top edge": "اسحب للأسفل، أو المس أعلى الشاشة", "Swipe up": "اسحب للأعلى",
+  "Fast forward": "التسريع", "Touch and hold": "المس مطوّلًا", "Tap with two fingers": "المس بإصبعين", "The Back button": "زرّ الرجوع",
+  "Scroll a list": "تمرير قائمة", "Drag": "سحب", "A choice": "خيار", "Tap it to light it, tap again to take it": "المسه لتحديده، ثم المسه ثانيةً لاختياره",
+  "CG viewer": "عارض الصور", "Tap or swipe: picture, pinch: zoom, drag: move": "لمس أو سحب: الصورة، قرص: تكبير، سحب: تحريك",
+  "Flowchart": "المخطّط الزمني", "Tap a scene to see it, tap again to open it, pinch: zoom": "المس مشهدًا لعرضه، ثم المسه ثانيةً لفتحه، قرص: تكبير",
+  // the controller's and the desktop app's sections, made after the Arabic edition: the port's words, not the team's (Auto, ON and OFF as theirs)
+  "Controller": "يد التحكّم", "Confirm / Cancel": "تأكيد / إلغاء", "Button prompts": "رموز الأزرار", "Auto": "تلقائي",
+  "South (A / \u2715)": "السفلي (A / \u2715)", "East (A / \u25cb)": "الأيمن (A / \u25cb)",
+  "Desktop": "سطح المكتب", "Discord Rich Presence": "الحالة في Discord", "On": "تشغيل", "Off": "إيقاف",
+};
+
+// The Controls page's words in the language in use: Chinese or Arabic where the table has them, else the English as it is.
 // Russian's are among its page words (sitewords-ru.js), with the hint bar's and the quick bar's.
-export const say = (text) => (RU ? tr(text, "ru") : (ZH && CONTROLS_ZH[text]) || text);
+export const say = (text) => (RU ? tr(text, "ru") : (ZH && CONTROLS_ZH[text]) || (AR && CONTROLS_AR[text]) || text);

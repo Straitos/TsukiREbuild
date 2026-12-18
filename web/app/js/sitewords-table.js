@@ -1,17 +1,18 @@
 // sitewords-table.js - the opening page's words in Japanese (SITE_JA), Chinese (SITE_ZH) and Portuguese (SITE_PT), by their English; SAME lists the
 // ones shown as they are in every language (paths, commands, names). sitewords.js looks them up; web-dev/tests/sitewords.test.mjs checks that every
 // string the page can show is in all three or in SAME. Chinese is simplified, as the Chinese patch is; Portuguese is Brazil's, as HanabiWorks' is.
-export const SAME = new Set(["ENGLISH", "web/app", "web/server.py", "web-dev/tools", "web-dev/tests", "web-dev/audit", "web-dev/android", "web-dev/desktop", "github.com/waifwu/TsukiREbuild", "fatecafe.com", "hanabiworks.github.io/tsukihime", "livingflcl.evanotend.com", "tsukihimates.com", "PORTUGUÊS", "ESPAÑOL", "/?script=00_02", "/?script=89", "/?script=04_00_ARC04_4_1&pc=500", "/?script=04_00_ARC04_3&label=LBL_008", "&mute", "TT_TsukuMin-D", "ja/TT_TsukuMin-D.ttf", "TT_TsukuGo-D", "ja2/TT_TsukuGo-D.ttf", "FOT-SeuratPro-M", "ja3/FOT-SeuratPro-M.otf", "exfont_nx01", "web-dev/tools/dev_server.py", "web-dev/tools/check_assets.py", "Windows", "Android", "Tsukihime-win-x64.zip  ·  2.9 GB", "Tsukihime.apk  ·  2.8 GB", "Chrome", "Edge", "Firefox", "Brave", "Melty Blood Re·ACT", "Melty Blood Act Cadenza Ver.B"]);
+export const SAME = new Set(["ENGLISH", "web/app", "web/server.py", "web-dev/tools", "web-dev/tests", "web-dev/audit", "web-dev/android", "web-dev/desktop", "github.com/waifwu/TsukiREbuild", "fatecafe.com", "hanabiworks.github.io/tsukihime", "livingflcl.evanotend.com", "etrdream.com", "tsukihimates.com", "PORTUGUÊS", "ESPAÑOL", "/?script=00_02", "/?script=89", "/?script=04_00_ARC04_4_1&pc=500", "/?script=04_00_ARC04_3&label=LBL_008", "&mute", "TT_TsukuMin-D", "ja/TT_TsukuMin-D.ttf", "TT_TsukuGo-D", "ja2/TT_TsukuGo-D.ttf", "FOT-SeuratPro-M", "ja3/FOT-SeuratPro-M.otf", "exfont_nx01", "web-dev/tools/dev_server.py", "web-dev/tools/check_assets.py", "Windows", "Android", "Tsukihime-win-x64.zip  ·  2.9 GB", "Tsukihime.apk  ·  2.8 GB", "Chrome", "Edge", "Firefox", "Brave", "Melty Blood Re·ACT", "Melty Blood Act Cadenza Ver.B"]);
 export const SITE_JA = {
   "The Tsukihimates fan translation, or Aniplex's official one.": "Tsukihimates のファン翻訳、または Aniplex の公式翻訳。",
   "The original game's text.": "元のゲームのテキスト。",
   "The Chinese fan translation.": "中国語のファン翻訳。",
   "The Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, pictures and videos.": "Fate Café と HanabiWorks によるブラジルポルトガル語のファン翻訳。メニュー、画像、動画も独自のものです。",
   "Living FLCL's Russian fan translation, finished for Arcueid's route and for Ciel's to its first ending: the rest is in English.": "Living FLCL によるロシア語のファン翻訳（アルクェイドルートと、シエルルートの最初のエンディングまで完成：残りは英語）。",
+  "The Arabic fan translation by فريق الحلم المتجدد (etrdream.com), with its own menus, pictures and videos.": "فريق الحلم المتجدد（etrdream.com）によるアラビア語のファン翻訳。メニュー、画像、動画も独自のものです。",
   "Taikutsu Translations' Spanish fan translation is in the works, expected in early 2027.": "Taikutsu Translations によるスペイン語のファン翻訳が制作中で、2027年初めの公開が予定されています。",
   "Saves and progress carry over between languages. L changes it.": "セーブと進行状況は、どの言語でも共通です。L キーでも切り替えられます。",
   "For translation problems, contact that language's translation team.": "翻訳についての問題は、その言語の翻訳チームへご連絡ください。",
-  "日本語, 中文, PORTUGUÊS and РУССКИЙ are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語、中文、PORTUGUÊS、РУССКИЙ は、初めて選んだときにダウンロードされます。\nセーブと進行状況は、どの言語でも共通です。L キーでも切り替えられます。",
+  "日本語, 中文, PORTUGUÊS, РУССКИЙ and العربية are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語、中文、PORTUGUÊS、РУССКИЙ、العربية は、初めて選んだときにダウンロードされます。\nセーブと進行状況は、どの言語でも共通です。L キーでも切り替えられます。",
   "Tsukihimates (the fan translation) is recommended. Aniplex is the official translation.": "おすすめはファン翻訳の Tsukihimates です。Aniplex は公式の翻訳です。",
   "ABOUT": "概要",
   "Tsukihime remake in a browser": "ブラウザーで遊ぶ月姫リメイク",
@@ -247,6 +248,7 @@ export const SITE_JA = {
   "The game starts in 中文, the Chinese fan translation.": "ゲームは中文（中国語のファン翻訳）で始まります。",
   "The game starts in PORTUGUÊS, the Brazilian Portuguese fan translation by Fate Café and HanabiWorks.": "ゲームは PORTUGUÊS（Fate Café と HanabiWorks によるブラジルポルトガル語のファン翻訳）で始まります。",
   "The game starts in РУССКИЙ, Living FLCL's Russian fan translation.": "ゲームは РУССКИЙ（Living FLCL によるロシア語のファン翻訳）で始まります。",
+  "The game starts in العربية, the Arabic fan translation by فريق الحلم المتجدد.": "ゲームは العربية（فريق الحلم المتجدد によるアラビア語のファン翻訳）で始まります。",
   "LANGUAGE changes it.": "「言語」で変更できます。",
   "EXPORT SAVES": "セーブ書き出し",
   "IMPORT SAVES": "セーブ読み込み",
@@ -257,7 +259,7 @@ export const SITE_JA = {
   "English": "英語",
   "Japanese": "日本語",
   "Chinese": "中国語",
-  "Portuguese": "ポルトガル語", "Russian": "ロシア語",
+  "Portuguese": "ポルトガル語", "Russian": "ロシア語", "Arabic": "アラビア語",
   "scenes completed": "クリアしたシーン",
   "songs": "曲",
   "save made here": "ここで作ったセーブ",
@@ -278,6 +280,7 @@ export const SITE_JA = {
   "The English script comes from the Tsukihimates fan translation patch; the official English, chosen on LANGUAGE, is Aniplex's, from the game's global edition. 中文 is the Chinese fan translation 月姬REMAKE汉化补丁, by Letdo1945.": "英語のスクリプトは、Tsukihimates のファン翻訳パッチによるものです。「言語」で選べる公式の英語は、ゲームのグローバル版に収録された Aniplex のものです。中文は、Letdo1945 による中国語のファン翻訳「月姬REMAKE汉化补丁」です。",
   "PORTUGUÊS is the Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, story pictures, chapter titles and videos.": "PORTUGUÊS は、Fate Café と HanabiWorks によるブラジルポルトガル語のファン翻訳です。メニュー、物語の画像、章題、動画も独自のものです。",
   "РУССКИЙ is the Russian fan translation by Living FLCL, with its own interface art, chapter titles and prologue. It is finished for Arcueid's route and for Ciel's to its first ending, so the rest of the story is in the Tsukihimates English.": "РУССКИЙ は、Living FLCL によるロシア語のファン翻訳です。インターフェースの画像、章タイトル、プロローグも独自のものです。アルクェイドルートと、シエルルートの最初のエンディングまで完成しているので、残りの物語は Tsukihimates の英語で表示されます。",
+  "العربية is the Arabic fan translation by فريق الحلم المتجدد, with its own menus, story pictures, chapter titles and videos.": "العربية は、فريق الحلم المتجدد によるアラビア語のファン翻訳です。メニュー、物語の画像、章題、動画も独自のものです。",
 };
 export const SITE_ZH = {
   "The Tsukihimates fan translation, or Aniplex's official one.": "Tsukihimates 的粉丝翻译，或 Aniplex 的官方翻译。",
@@ -285,10 +288,11 @@ export const SITE_ZH = {
   "The Chinese fan translation.": "中文粉丝翻译。",
   "The Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, pictures and videos.": "Fate Café 与 HanabiWorks 的巴西葡萄牙语粉丝翻译，菜单、图片和视频也是其自制的。",
   "Living FLCL's Russian fan translation, finished for Arcueid's route and for Ciel's to its first ending: the rest is in English.": "Living FLCL 的俄语粉丝翻译（已完成爱尔奎特线，以及西耶尔线至第一个结局：其余为英语）。",
+  "The Arabic fan translation by فريق الحلم المتجدد (etrdream.com), with its own menus, pictures and videos.": "فريق الحلم المتجدد（etrdream.com）的阿拉伯语粉丝翻译，菜单、图片和视频也是其自制的。",
   "Taikutsu Translations' Spanish fan translation is in the works, expected in early 2027.": "Taikutsu Translations 的西班牙语粉丝翻译正在制作中，预计 2027 年初发布。",
   "Saves and progress carry over between languages. L changes it.": "存档和进度在各语言之间通用。也可以按 L 切换。",
   "For translation problems, contact that language's translation team.": "如有翻译问题，请联系该语言的翻译团队。",
-  "日本語, 中文, PORTUGUÊS and РУССКИЙ are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語、中文、PORTUGUÊS 和 РУССКИЙ 在第一次选择时下载。\n存档和进度在各语言之间通用。也可以按 L 切换。",
+  "日本語, 中文, PORTUGUÊS, РУССКИЙ and العربية are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語、中文、PORTUGUÊS、РУССКИЙ 和 العربية 在第一次选择时下载。\n存档和进度在各语言之间通用。也可以按 L 切换。",
   "Tsukihimates (the fan translation) is recommended. Aniplex is the official translation.": "推荐使用粉丝翻译 Tsukihimates。Aniplex 是官方翻译。",
   "ABOUT": "关于",
   "Tsukihime remake in a browser": "在浏览器中运行的月姬重制版",
@@ -524,6 +528,7 @@ export const SITE_ZH = {
   "The game starts in 中文, the Chinese fan translation.": "游戏将以中文（中文粉丝翻译）开始。",
   "The game starts in PORTUGUÊS, the Brazilian Portuguese fan translation by Fate Café and HanabiWorks.": "游戏将以 PORTUGUÊS（Fate Café 与 HanabiWorks 的巴西葡萄牙语粉丝翻译）开始。",
   "The game starts in РУССКИЙ, Living FLCL's Russian fan translation.": "游戏将以 РУССКИЙ（Living FLCL 的俄语粉丝翻译）开始。",
+  "The game starts in العربية, the Arabic fan translation by فريق الحلم المتجدد.": "游戏将以 العربية（فريق الحلم المتجدد 的阿拉伯语粉丝翻译）开始。",
   "LANGUAGE changes it.": "可在“语言”中更改。",
   "EXPORT SAVES": "导出存档",
   "IMPORT SAVES": "导入存档",
@@ -534,7 +539,7 @@ export const SITE_ZH = {
   "English": "英语",
   "Japanese": "日语",
   "Chinese": "中文",
-  "Portuguese": "葡萄牙语", "Russian": "俄语",
+  "Portuguese": "葡萄牙语", "Russian": "俄语", "Arabic": "阿拉伯语",
   "scenes completed": "已完成的场景",
   "songs": "首歌曲",
   "save made here": "个在这里做的存档",
@@ -555,6 +560,7 @@ export const SITE_ZH = {
   "The English script comes from the Tsukihimates fan translation patch; the official English, chosen on LANGUAGE, is Aniplex's, from the game's global edition. 中文 is the Chinese fan translation 月姬REMAKE汉化补丁, by Letdo1945.": "英文脚本来自 Tsukihimates 的粉丝翻译补丁；在“语言”中可选的官方英文是 Aniplex 的，取自游戏的全球版。中文来自 Letdo1945 的粉丝翻译《月姬REMAKE汉化补丁》。",
   "PORTUGUÊS is the Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, story pictures, chapter titles and videos.": "PORTUGUÊS 是 Fate Café 与 HanabiWorks 的巴西葡萄牙语粉丝翻译，菜单、剧情图片、章节标题和视频也是其自制的。",
   "РУССКИЙ is the Russian fan translation by Living FLCL, with its own interface art, chapter titles and prologue. It is finished for Arcueid's route and for Ciel's to its first ending, so the rest of the story is in the Tsukihimates English.": "РУССКИЙ 是 Living FLCL 的俄语粉丝翻译，带有它自己的界面图片、章节标题和序章。已完成爱尔奎特线，以及西耶尔线至第一个结局，其余剧情为 Tsukihimates 的英文。",
+  "العربية is the Arabic fan translation by فريق الحلم المتجدد, with its own menus, story pictures, chapter titles and videos.": "العربية 是 فريق الحلم المتجدد 的阿拉伯语粉丝翻译，菜单、剧情图片、章节标题和视频也是其自制的。",
 };
 
 export const SITE_PT = {
@@ -563,10 +569,11 @@ export const SITE_PT = {
   "The Chinese fan translation.": "A tradução de fãs para o chinês.",
   "The Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, pictures and videos.": "A tradução de fãs para o português do Brasil feita por Fate Café e HanabiWorks, com menus, imagens e vídeos próprios.",
   "Living FLCL's Russian fan translation, finished for Arcueid's route and for Ciel's to its first ending: the rest is in English.": "A tradução de fãs da Living FLCL para o russo, concluída na rota da Arcueid e, na da Ciel, até o primeiro final: o resto fica em inglês.",
+  "The Arabic fan translation by فريق الحلم المتجدد (etrdream.com), with its own menus, pictures and videos.": "A tradução de fãs para o árabe feita por فريق الحلم المتجدد (etrdream.com), com menus, imagens e vídeos próprios.",
   "Taikutsu Translations' Spanish fan translation is in the works, expected in early 2027.": "A tradução de fãs da Taikutsu Translations para o espanhol está em andamento, com lançamento previsto para o começo de 2027.",
   "Saves and progress carry over between languages. L changes it.": "Saves e progresso são os mesmos em todos os idiomas. A tecla L troca o idioma.",
   "For translation problems, contact that language's translation team.": "Para problemas de tradução, entre em contato com a equipe de tradução do idioma.",
-  "日本語, 中文, PORTUGUÊS and РУССКИЙ are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語, 中文, PORTUGUÊS e РУССКИЙ são baixados na primeira vez que forem escolhidos.\nSaves e progresso são os mesmos em todos os idiomas. A tecla L troca o idioma.",
+  "日本語, 中文, PORTUGUÊS, РУССКИЙ and العربية are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.": "日本語, 中文, PORTUGUÊS, РУССКИЙ e العربية são baixados na primeira vez que forem escolhidos.\nSaves e progresso são os mesmos em todos os idiomas. A tecla L troca o idioma.",
   "Tsukihimates (the fan translation) is recommended. Aniplex is the official translation.": "Recomendamos a Tsukihimates (a tradução de fãs). A Aniplex é a tradução oficial.",
   "ABOUT": "SOBRE",
   "Tsukihime remake in a browser": "O remake de Tsukihime no navegador",
@@ -802,6 +809,7 @@ export const SITE_PT = {
   "The game starts in 中文, the Chinese fan translation.": "O jogo começa em 中文, a tradução de fãs para o chinês.",
   "The game starts in PORTUGUÊS, the Brazilian Portuguese fan translation by Fate Café and HanabiWorks.": "O jogo começa em PORTUGUÊS, a tradução de fãs para o português do Brasil feita por Fate Café e HanabiWorks.",
   "The game starts in РУССКИЙ, Living FLCL's Russian fan translation.": "O jogo começa em РУССКИЙ, a tradução de fãs da Living FLCL para o russo.",
+  "The game starts in العربية, the Arabic fan translation by فريق الحلم المتجدد.": "O jogo começa em العربية, a tradução de fãs para o árabe feita por فريق الحلم المتجدد.",
   "LANGUAGE changes it.": "Dá para trocar em IDIOMA.",
   "EXPORT SAVES": "EXPORTAR SAVES",
   "IMPORT SAVES": "IMPORTAR SAVES",
@@ -812,7 +820,7 @@ export const SITE_PT = {
   "English": "inglês",
   "Japanese": "japonês",
   "Chinese": "chinês",
-  "Portuguese": "português", "Russian": "russo",
+  "Portuguese": "português", "Russian": "russo", "Arabic": "árabe",
   "scenes completed": "cenas concluídas",
   "songs": "músicas",
   "save made here": "save feito aqui",
@@ -833,6 +841,7 @@ export const SITE_PT = {
   "The English script comes from the Tsukihimates fan translation patch; the official English, chosen on LANGUAGE, is Aniplex's, from the game's global edition. 中文 is the Chinese fan translation 月姬REMAKE汉化补丁, by Letdo1945.": "O roteiro em inglês vem do patch de tradução de fãs da Tsukihimates; o inglês oficial, que se escolhe em IDIOMA, é o da Aniplex, da edição global do jogo. 中文 é a tradução de fãs para o chinês 月姬REMAKE汉化补丁, de Letdo1945.",
   "PORTUGUÊS is the Brazilian Portuguese fan translation by Fate Café and HanabiWorks, with its own menus, story pictures, chapter titles and videos.": "PORTUGUÊS é a tradução de fãs para o português do Brasil feita por Fate Café e HanabiWorks, com menus, imagens da história, títulos de capítulos e vídeos próprios.",
   "РУССКИЙ is the Russian fan translation by Living FLCL, with its own interface art, chapter titles and prologue. It is finished for Arcueid's route and for Ciel's to its first ending, so the rest of the story is in the Tsukihimates English.": "РУССКИЙ é a tradução de fãs para o russo feita pela Living FLCL, com sua própria arte de interface, títulos de capítulo e prólogo. Ela está concluída na rota da Arcueid e, na da Ciel, até o primeiro final, então o resto da história fica no inglês da Tsukihimates.",
+  "العربية is the Arabic fan translation by فريق الحلم المتجدد, with its own menus, story pictures, chapter titles and videos.": "العربية é a tradução de fãs para o árabe feita por فريق الحلم المتجدد, com menus, imagens da história, títulos de capítulos e vídeos próprios.",
 };
 // Words made of parts: [the English's shape, its words in the language (m: the match, t: tr in that language)]. Tried in order.
 const LIST_JA = { "in the list": "一覧", automatic: "自動", quick: "クイック" }, LIST_ZH = { "in the list": "列表", automatic: "自动", quick: "快速" };

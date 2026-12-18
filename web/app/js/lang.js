@@ -25,17 +25,22 @@
 // It is unfinished: the scenes it has not (the other branch of Ciel's day 14 with the day 15 after it, the Q&A corners) are the English ones, script
 // and lines.
 //
+// Arabic is «أميرة القمر», the Arabic fan translation of فريق الحلم المتجدد (etrdream.com; web-dev/tools/build_ar.py, from their patch for the port's
+// Windows app): of the English's kind, on the English scripts, the whole game with its own menus, pictures, movies and faces. Its lines run right to
+// left (RTL: the story box, the log and the choices, style.css html.ar), and its menus are the game's shown as a mirror image, their words turned back
+// (AR: localize-ui.js, style.css html.ar-ui), as the translators drew their art for.
+//
 // The language is chosen on the opening page (home.js, LANGUAGE) and kept in this browser; until one is chosen it is the device's (deviceLang: the
 // browser's own list of languages), English where that is none of the three. It is read once, as the page loads: every table is fetched in that language
 // from the start, so changing it loads the page again. `?lang=ja` (or en) in the address chooses it for that visit. The opening page is in the same
 // language as the game (UILANG, sitewords.js).
-// The Android and desktop apps are built in English, without web/assets/ja, zh and pt: a language's folders are downloaded into the app when its plate is
+// The Android and desktop apps are built in English, without web/assets/ja, zh, pt, ru and ar: a language's folders are downloaded into the app when its plate is
 // first chosen there (home.js, update.js langPlan), and the choice is kept only once they are in. Should they be gone after all (an update the app
 // took out again), the app goes back to English (langReady). So an app plays the device's language only once its files are in: its opening page, in the
 // device's language from the start (UILANG), asks as the app opens whether to download it and play in it (langToOffer; home.js offerLang). Yes does both;
 // No is kept, so it is asked once a language, and LANGUAGE has it from then on.
 import { APP } from "./apphost.js";
-import { codesOf, deviceCodes, htmlLangOf, isOriginal, layersOf, rowOf, scriptsOf as scriptsIn } from "./languages.js";
+import { codesOf, deviceCodes, htmlLangOf, isOriginal, isRtl, layersOf, rowOf, scriptsOf as scriptsIn } from "./languages.js";
 
 // The languages that can be chosen, from the table (languages.js): adding one is a row there.
 export const LANGS = codesOf();
@@ -75,6 +80,8 @@ export const JA = LANG === "ja";
 export const ZH = LANG === "zh";
 export const PT = LANG === "pt";
 export const RU = LANG === "ru";
+export const AR = LANG === "ar";
+export const RTL = isRtl(LANG);   // (Arabic: the story's text, choices and log run right to left: style.css html.ar)
 export const ORIG = isOriginal(LANG);   // (Japanese and Chinese)
 // The scripts a language plays (the table's `scripts`): Portuguese's are the English ones (its folder has only lines), so a record made in one of the two
 // stands at the same command in the other and is not carried (vm.js restore).
@@ -269,6 +276,11 @@ export const langReady = (async () => {
   if ((RU || PT) && typeof document !== "undefined") {
     // Russian's and Portuguese's own interface art where the style sheets name the shared one (Russian's story face: style.css html[lang="ru"], fetched
     // in main.js)
+    localizeStyles();
+  }
+  if (AR && typeof document !== "undefined") {
+    // html.ar: the Arabic faces and right-to-left text (style.css); the interface art the Arabic folder redrew
+    document.documentElement.classList.add("ar");
     localizeStyles();
   }
 })();

@@ -203,3 +203,16 @@ test("the question as the app opens, in the device's own language, within the qu
   assert.match(home, /if \(!\(await offerLang\(ask\)\)\) ask\(\);/);
   assert.match(home, /refuseLang\(lang\); then\(\); \}/);
 });
+
+test("every string the opening page can show has its Arabic: from the edition's own table, or its dictionary of the game's words", async () => {
+  const { SITE_AR } = await import("../../web/app/js/sitewords-ar.js");
+  const { translateUI } = await import("../../web/app/js/strings-ar.js");
+  const arabic = (s) => /[؀-ۿ]/.test(s ?? "");
+  const missing = pageStrings().filter((s) => !SAME.has(s) && !Object.hasOwn(SITE_AR, s) && !arabic(translateUI(s)));
+  assert.deepEqual(missing, [], "add these to web/app/js/sitewords-ar.js");
+  const notArabic = Object.entries(SITE_AR).filter(([en, ar]) => !arabic(ar) && !/^\d/.test(ar) && ar !== en).map(([en]) => en);
+  assert.deepEqual(notArabic, [], "an entry is in Arabic, or the same as the English (a name)");
+  for (const [en, ar] of Object.entries(SITE_AR)) assert.equal(ar.split("\n").length, en.split("\n").length, `the same rows: ${en}`);
+  for (const s of ["The Arabic fan translation by فريق الحلم المتجدد (etrdream.com), with its own menus, pictures and videos.", "The game starts in العربية, the Arabic fan translation by فريق الحلم المتجدد."])
+    for (const t of [SITE_JA, SITE_ZH, SITE_PT, SITE_RU]) assert.ok(Object.hasOwn(t, s), s);
+});

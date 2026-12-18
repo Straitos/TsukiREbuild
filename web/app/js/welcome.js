@@ -129,6 +129,8 @@ export const SECTIONS = [
     ["link", "hanabiworks.github.io/tsukihime", "https://hanabiworks.github.io/tsukihime/"],
     "РУССКИЙ is the Russian fan translation by Living FLCL, with its own interface art, chapter titles and prologue. It is finished for Arcueid's route and for Ciel's to its first ending, so the rest of the story is in the Tsukihimates English.",
     ["link", "livingflcl.evanotend.com", "https://livingflcl.evanotend.com/"],
+    "العربية is the Arabic fan translation by فريق الحلم المتجدد, with its own menus, story pictures, chapter titles and videos.",
+    ["link", "etrdream.com", "https://etrdream.com/"],
     ["h", "Tools this was built on"],
     "The native port is based on the SuperMarioWonderRecomp recompilation framework by BelmanteGu. Ryujinx's shader translator was used offline. Ghidra was used for decompilation, FFmpeg, SVT-AV1 and Pillow for the conversions. Some menus are set in Inter, under the SIL Open Font License.",
     ["h", "How it was written"],

@@ -8,6 +8,7 @@
 //   portrait      a screen asks for the device to be turned, and the game is held under it as under a hidden tab
 // The screens' own parts (larger plates, wider rows, the two-tap rule of choices and the flowchart) are in ui.js,
 // gallery.js, flowchart.js and home.js, each behind ui.touch, with their measures here (TOUCH).
+import { AR } from "./lang.js";
 
 export const TOUCH = {
   // touch-first: the first pointer is coarse and cannot hover. A laptop with a touch screen has a fine first pointer, a
@@ -52,7 +53,9 @@ export const TOUCH = {
   // Yes / No and notices: the window at this size about the stage's centre.
   dialog: 1.5,
   // The names under the control panel's plates, by the quick bar's ids.
-  names: { prevScene: "Previous scene", rewind: "Previous message", auto: "Auto mode", skip: "Skip read text", nextScene: "Next scene", quickSave: "Quick save",
+  names: AR ? { prevScene: "المشهد السابق", rewind: "الرسالة السابقة", auto: "الوضع التلقائي", skip: "تخطّي المقروء", nextScene: "المشهد التالي", quickSave: "حفظ سريع",
+    quickLoad: "تحميل سريع", voice: "إعادة الصوت", log: "السجلّ", hide: "إخفاء النص", save: "حفظ", load: "تحميل", config: "الإعدادات", fullscreen: "ملء الشاشة", menu: "قائمة النظام" }
+    : { prevScene: "Previous scene", rewind: "Previous message", auto: "Auto mode", skip: "Skip read text", nextScene: "Next scene", quickSave: "Quick save",
     quickLoad: "Quick load", voice: "Replay voice", log: "Log", hide: "Hide text", save: "Save", load: "Load", config: "Config", fullscreen: "Full screen", menu: "System menu" },
   // The opening page's six plates (home.js): the panel's, at its size, three in a first row (ABOUT, DOWNLOAD, SAVE DATA) and three in a second
   // (LANGUAGE, EXTRAS, PLAY ONLINE; two rows: the user, 2026-11-12), `pitch` apart, rows `rowPitch` apart, each row centred on the stage `w` wide. The reading
