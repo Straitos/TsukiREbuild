@@ -428,6 +428,8 @@ div.fc-node { pointer-events: none; cursor: default; }
 .wl-text .hm-lang h3 { margin: 0 0 16px; }
 .hm-lang-row { display: flex; justify-content: center; gap: 28px; }
 .hm-lang-row .qbtn { position: relative; flex: none; }
+/* (five plates and more: three to a row, as by touch; the user, 2026-12-18. TSUKIHIMATES and ANIPLEX stay side by side) */
+.hm-lang-row:has(.qbtn:nth-child(5)) { flex-wrap: wrap; max-width: 760px; margin: 0 auto; }
 .hm-en { margin: 28px 0 0; }
 /* The opening page in Japanese or Chinese (home.js, sitewords.js): Latin letters, figures and commands keep the page's own face, the rest is set in the game's
    mincho (Japanese's, or the Chinese patch's), then the system's. html.ui-* is the page's language (lang.js UILANG), which in an app can be the device's
